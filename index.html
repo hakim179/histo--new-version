@@ -1,0 +1,3625 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Histology</title>
+<style>
+:root {
+  --bg: #0b1220;
+  --panel: #121a2b;
+  --panel-2: #172238;
+  --text: #eef4ff;
+  --muted: #aab8d4;
+  --line: rgba(255,255,255,.10);
+  --accent: #60a5fa;
+  --accent-2: #22c55e;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --card: rgba(255,255,255,.055);
+  --shadow: 0 20px 60px rgba(0,0,0,.28);
+  --radius: 20px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: Tahoma, Arial, system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: radial-gradient(circle at top right, rgba(96,165,250,.22), transparent 36%), radial-gradient(circle at bottom left, rgba(34,197,94,.12), transparent 30%), var(--bg);
+  color: var(--text);
+  line-height: 1.75;
+}
+.container { width: min(1180px, calc(100% - 28px)); margin: 0 auto; }
+.hero { padding: 34px 0 20px; }
+.hero-card {
+  background: linear-gradient(135deg, rgba(255,255,255,.11), rgba(255,255,255,.045));
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  padding: 28px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(12px);
+}
+h1 { margin: 0; font-size: clamp(26px, 4vw, 46px); letter-spacing: -.03em; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin-top: 22px; }
+.stat { background: rgba(255,255,255,.06); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; }
+.stat b { display: block; font-size: 24px; }
+.stat span { color: var(--muted); font-size: 13px; }
+.toolbar { position: sticky; top: 0; z-index: 20; padding: 10px 0; background: rgba(11,18,32,.78); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255,255,255,.06); }
+.toolbar-inner { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.tab-btn, .small-btn {
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,.07);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 10px 16px;
+  cursor: pointer;
+  font-weight: 700;
+  transition: .18s transform, .18s background, .18s border-color;
+}
+.tab-btn:hover, .small-btn:hover { transform: translateY(-1px); background: rgba(255,255,255,.11); }
+.tab-btn.active { background: linear-gradient(135deg, var(--accent), #818cf8); border-color: transparent; color: #07111f; }
+.small-btn.danger { background: rgba(239,68,68,.14); border-color: rgba(239,68,68,.35); }
+.small-btn.success { background: rgba(34,197,94,.14); border-color: rgba(34,197,94,.35); }
+.controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.search {
+  width: min(360px, 100%);
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,.08);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 11px 15px;
+  outline: none;
+}
+.search::placeholder { color: #8ea0c3; }
+.progress-wrap { height: 10px; background: rgba(255,255,255,.08); border-radius: 999px; overflow: hidden; margin-top: 10px; }
+.progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .25s ease; }
+.section { display: none; padding: 24px 0 56px; }
+.section.active { display: block; }
+.section-title { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 8px 0 18px; }
+.section-title h2 { margin: 0; font-size: 28px; }
+.section-title p { margin: 0; color: var(--muted); }
+.questions { display: grid; gap: 16px; }
+.card {
+  background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.04));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 10px 32px rgba(0,0,0,.16);
+}
+.card-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 18px; background: rgba(255,255,255,.045); border-bottom: 1px solid var(--line); }
+.badge { display: inline-flex; gap: 6px; align-items: center; padding: 5px 10px; border-radius: 999px; background: rgba(96,165,250,.16); color: #bfdbfe; font-weight: 700; font-size: 13px; }
+.badge.wrong-badge { background: rgba(239,68,68,.16); color: #fecaca; }
+.status { font-weight: 800; font-size: 13px; color: var(--muted); }
+.status.correct { color: #86efac; }
+.status.wrong { color: #fca5a5; }
+.card-body { padding: 18px; }
+.q-block { display: grid; gap: 10px; margin-bottom: 14px; }
+.label { color: var(--muted); font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.en { direction: ltr; text-align: left; background: rgba(255,255,255,.055); border: 1px solid var(--line); border-radius: 16px; padding: 13px 14px; font-size: 16px; }
+.ar { direction: rtl; text-align: right; background: rgba(255,255,255,.035); border: 1px solid var(--line); border-radius: 16px; padding: 13px 14px; }
+.answer-box { border-radius: 16px; padding: 12px 14px; border: 1px solid var(--line); background: rgba(255,255,255,.055); }
+.answer-box.user-wrong { border-color: rgba(239,68,68,.45); background: rgba(239,68,68,.11); color: #fecaca; }
+.answer-box.correct-answer { border-color: rgba(34,197,94,.45); background: rgba(34,197,94,.11); color: #bbf7d0; }
+.options { display: grid; gap: 10px; margin: 16px 0; }
+.option {
+  width: 100%;
+  text-align: inherit;
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,.06);
+  color: var(--text);
+  border-radius: 16px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: .16s background, .16s transform, .16s border-color;
+  font: inherit;
+}
+.option:hover { transform: translateY(-1px); background: rgba(255,255,255,.10); }
+.option[disabled] { cursor: default; opacity: .92; transform: none; }
+.option.correct { border-color: rgba(34,197,94,.85); background: rgba(34,197,94,.18); }
+.option.wrong { border-color: rgba(239,68,68,.85); background: rgba(239,68,68,.16); }
+.option-letter { display: inline-flex; min-width: 34px; height: 34px; align-items: center; justify-content: center; border-radius: 999px; margin-left: 9px; background: rgba(255,255,255,.10); font-weight: 900; direction: ltr; }
+.option-main { display: inline; }
+.option-en { direction: ltr; unicode-bidi: isolate; }
+.meaning { display: block; margin-top: 5px; color: var(--muted); font-size: 14px; padding-inline-start: 45px; }
+.reveal { display: none; margin-top: 14px; border-radius: 18px; border: 1px solid rgba(96,165,250,.25); background: rgba(96,165,250,.08); padding: 14px; }
+.reveal.show { display: block; animation: fadeIn .22s ease; }
+.answer { font-weight: 900; color: #bfdbfe; margin-bottom: 8px; }
+.explanation { color: #dce8ff; }
+.card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.hidden { display: none !important; }
+.empty { text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 18px; padding: 22px; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 760px) {
+  .hero-card { padding: 20px; }
+  .toolbar-inner { align-items: stretch; }
+  .controls, .tabs { width: 100%; }
+  .search { width: 100%; }
+  .tab-btn, .small-btn { flex: 1; }
+  .card-header { align-items: flex-start; flex-direction: column; }
+  .section-title { display: block; }
+}
+@media print {
+  body { background: white; color: #111; }
+  .toolbar, .controls, .card-actions { display: none !important; }
+  .section { display: block !important; padding: 0; }
+  .hero-card, .card, .en, .ar, .reveal, .answer-box { box-shadow: none; background: white; color: #111; border-color: #ccc; }
+  .reveal { display: block; }
+  .option { color: #111; background: white; }
+}
+
+/* UI/UX upgrade */
+:root {
+  --bg: #070d19;
+  --panel: #0f1726;
+  --panel-2: #121d30;
+  --text: #f3f7ff;
+  --muted: #9fb0cc;
+  --line: rgba(255,255,255,.12);
+  --accent: #3b82f6;
+  --accent-strong: #2563eb;
+  --accent-2: #22c55e;
+  --danger: #ef4444;
+  --warning: #facc15;
+  --card: rgba(255,255,255,.06);
+  --shadow: 0 18px 46px rgba(0,0,0,.34);
+}
+body {
+  background:
+    radial-gradient(circle at top right, rgba(59,130,246,.12), transparent 32%),
+    radial-gradient(circle at bottom left, rgba(250,204,21,.055), transparent 26%),
+    var(--bg);
+}
+.hero-card {
+  background: linear-gradient(135deg, rgba(255,255,255,.08), rgba(255,255,255,.035));
+}
+.tab-btn.active, .small-btn.primary {
+  background: linear-gradient(135deg, var(--accent), #60a5fa);
+  border-color: transparent;
+  color: #061225;
+}
+.small-btn.warning {
+  background: rgba(250,204,21,.12);
+  border-color: rgba(250,204,21,.36);
+  color: #fde68a;
+}
+.card {
+  background: linear-gradient(180deg, rgba(255,255,255,.085), rgba(255,255,255,.045));
+  border-color: rgba(255,255,255,.14);
+}
+.card-header {
+  background: rgba(255,255,255,.055);
+}
+.q-block {
+  position: relative;
+}
+.en {
+  background: rgba(59,130,246,.105);
+  border-color: rgba(96,165,250,.28);
+  color: #edf5ff;
+  font-size: 17px;
+  line-height: 1.75;
+}
+.ar {
+  background: rgba(250,204,21,.075);
+  border-color: rgba(250,204,21,.22);
+  color: #fff7df;
+  font-size: 17px;
+  line-height: 1.85;
+}
+.option {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 16px;
+  min-height: 58px;
+  border-color: rgba(255,255,255,.15);
+  background: rgba(255,255,255,.065);
+}
+.option .meaning {
+  grid-column: 2 / 4;
+  padding-inline-start: 0;
+}
+.option.selected {
+  outline: 2px solid rgba(59,130,246,.42);
+}
+.option.correct {
+  border-color: rgba(34,197,94,.95);
+  background: rgba(34,197,94,.19);
+}
+.option.wrong {
+  border-color: rgba(239,68,68,.95);
+  background: rgba(239,68,68,.18);
+}
+.choice-mark {
+  width: 26px;
+  text-align: center;
+  font-size: 18px;
+}
+.option.correct .choice-mark::before { content: "✅"; }
+.option.wrong .choice-mark::before { content: "❌"; }
+.reveal {
+  border-color: rgba(59,130,246,.34);
+  background: linear-gradient(180deg, rgba(59,130,246,.13), rgba(59,130,246,.07));
+}
+.reveal .answer {
+  color: #dbeafe;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+.reveal .answer::before {
+  content: "💡";
+}
+.mistakes-dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.dash-card {
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,.06);
+  border-radius: 18px;
+  padding: 14px 16px;
+}
+.dash-card span {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+.dash-card b {
+  display: block;
+  font-size: 24px;
+}
+.dash-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.review-star {
+  border-color: rgba(250,204,21,.36);
+  background: rgba(250,204,21,.11);
+  color: #fde68a;
+}
+.review-star.active {
+  background: rgba(250,204,21,.22);
+  border-color: rgba(250,204,21,.65);
+}
+.map-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: none;
+  background: rgba(3,7,18,.62);
+  backdrop-filter: blur(8px);
+}
+.map-drawer.open {
+  display: block;
+}
+.map-panel {
+  width: min(440px, calc(100% - 24px));
+  height: calc(100vh - 24px);
+  margin: 12px;
+  margin-right: auto;
+  background: rgba(15,23,38,.98);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+  padding: 16px;
+  overflow: auto;
+}
+.map-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.map-head h3 { margin: 0; font-size: 22px; }
+.map-head p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  margin-left: 5px;
+  vertical-align: middle;
+  background: rgba(255,255,255,.22);
+}
+.dot.correct { background: #22c55e; }
+.dot.wrong { background: #ef4444; }
+.dot.current { background: #3b82f6; }
+.dot.saved-dot { background: #facc15; }
+.map-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+  gap: 8px;
+}
+.map-q {
+  height: 38px;
+  border: 1px solid rgba(255,255,255,.16);
+  color: var(--text);
+  background: rgba(255,255,255,.08);
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 800;
+  transition: transform .16s ease, border-color .16s ease, background .16s ease;
+}
+.map-q:hover {
+  transform: translateY(-1px);
+}
+.map-q.correct { background: rgba(34,197,94,.24); border-color: rgba(34,197,94,.65); }
+.map-q.wrong { background: rgba(239,68,68,.24); border-color: rgba(239,68,68,.65); }
+.map-q.current { background: rgba(59,130,246,.42); border-color: rgba(96,165,250,.95); box-shadow: 0 0 0 2px rgba(59,130,246,.24); }
+.map-q.saved { box-shadow: inset 0 -4px 0 rgba(250,204,21,.88); }
+.toast-wrap {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 100;
+  display: grid;
+  gap: 10px;
+  width: min(360px, calc(100% - 36px));
+}
+.toast {
+  border: 1px solid var(--line);
+  background: rgba(15,23,38,.98);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  border-radius: 16px;
+  padding: 12px 14px;
+  animation: toastIn .2s ease;
+}
+.toast.success { border-color: rgba(34,197,94,.45); }
+.toast.error { border-color: rgba(239,68,68,.48); }
+.toast.info { border-color: rgba(59,130,246,.48); }
+.toast.warning { border-color: rgba(250,204,21,.48); }
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 760px) {
+  .map-panel {
+    width: calc(100% - 18px);
+    margin: 9px;
+    height: calc(100vh - 18px);
+  }
+  .dash-actions .small-btn { flex: 1 1 100%; }
+  .option {
+    grid-template-columns: auto 1fr;
+  }
+  .choice-mark {
+    grid-column: 2;
+    justify-self: end;
+  }
+}
+
+
+.card.pulse { animation: pulseCard .9s ease; }
+@keyframes pulseCard {
+  0%, 100% { box-shadow: 0 10px 32px rgba(0,0,0,.16); }
+  50% { box-shadow: 0 0 0 3px rgba(59,130,246,.45), 0 18px 46px rgba(0,0,0,.34); }
+}
+
+
+/* Mobile-first polish requested: compact cards, smart toolbar, back-to-top */
+.toolbar {
+  transition: transform .24s ease, opacity .24s ease, box-shadow .24s ease;
+  will-change: transform;
+}
+.toolbar.toolbar-hidden {
+  transform: translateY(-112%);
+  opacity: .06;
+  pointer-events: none;
+}
+.back-top {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 75;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  border: 1px solid rgba(96,165,250,.34);
+  background: rgba(15,23,38,.86);
+  color: #dbeafe;
+  box-shadow: 0 10px 28px rgba(0,0,0,.28);
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease, background .18s ease;
+}
+.back-top.show {
+  opacity: .92;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.back-top:hover { background: rgba(59,130,246,.24); }
+
+@media (max-width: 760px) {
+  body { line-height: 1.55; background: var(--bg); }
+  .container { width: min(100% - 14px, 1180px); }
+  .hero { padding: 12px 0 8px; }
+  .hero-card { padding: 12px; border-radius: 18px; box-shadow: 0 10px 28px rgba(0,0,0,.22); }
+  h1 { font-size: 20px; line-height: 1.35; }
+  .stats { grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+  .stat { border-radius: 12px; padding: 8px 7px; min-height: 54px; }
+  .stat b { font-size: 17px; line-height: 1.1; }
+  .stat span { font-size: 10.5px; line-height: 1.25; }
+  .progress-wrap { height: 6px; margin-top: 8px; }
+
+  .toolbar { padding: 6px 0; background: rgba(7,13,25,.94); backdrop-filter: blur(12px); }
+  .toolbar-inner { display: grid; grid-template-columns: 1fr; gap: 6px; align-items: stretch; }
+  .tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+  .tab-btn {
+    flex: initial !important;
+    border-radius: 12px !important;
+    padding: 7px 5px !important;
+    min-height: 38px;
+    font-size: 11.5px;
+    line-height: 1.25;
+    white-space: normal;
+    text-align: center;
+  }
+  .controls {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    align-items: stretch;
+  }
+  .search {
+    grid-column: 1 / -1;
+    width: 100% !important;
+    border-radius: 12px;
+    padding: 8px 10px;
+    min-height: 38px;
+    font-size: 13px;
+  }
+  .small-btn {
+    flex: initial !important;
+    border-radius: 12px !important;
+    padding: 7px 5px !important;
+    min-height: 36px;
+    font-size: 11.5px;
+    line-height: 1.25;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .section { padding: 12px 0 42px; }
+  .section-title { margin: 2px 0 10px; }
+  .section-title h2 { font-size: 20px; line-height: 1.35; }
+  .section-title p { font-size: 12px; line-height: 1.5; }
+  .questions { gap: 10px; }
+  .card { border-radius: 15px; box-shadow: 0 8px 22px rgba(0,0,0,.16); }
+  .card-header {
+    padding: 8px 10px;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge { font-size: 11px; padding: 4px 8px; }
+  .status { font-size: 11px; }
+  .card-body { padding: 10px; }
+  .q-block { gap: 5px; margin-bottom: 8px; }
+  .label { font-size: 10.5px; letter-spacing: .02em; }
+  .en, .ar {
+    border-radius: 12px;
+    padding: 9px 10px;
+    font-size: 14.2px;
+    line-height: 1.55;
+  }
+  .ar { line-height: 1.7; }
+  .options { gap: 7px; margin: 9px 0; }
+  .option {
+    min-height: 48px;
+    border-radius: 13px;
+    padding: 9px 10px;
+    gap: 7px;
+    grid-template-columns: auto 1fr auto;
+  }
+  .option-letter {
+    min-width: 28px;
+    height: 28px;
+    margin-left: 5px;
+    font-size: 14px;
+  }
+  .option-en { font-size: 15px; line-height: 1.35; }
+  .meaning {
+    grid-column: 2 / 4;
+    font-size: 12.3px;
+    margin-top: 2px;
+    line-height: 1.45;
+    padding-inline-start: 0;
+  }
+  .choice-mark { width: 20px; font-size: 15px; }
+  .reveal { margin-top: 8px; border-radius: 13px; padding: 10px; font-size: 13.3px; line-height: 1.65; }
+  .answer { margin-bottom: 5px; }
+  .card-actions { gap: 5px; margin-top: 8px; }
+  .card-actions .small-btn { min-height: 34px; flex: 1 1 auto !important; }
+  .answer-box { border-radius: 12px; padding: 8px 9px; font-size: 13px; }
+  .mistakes-dashboard { grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 10px; }
+  .dash-card { padding: 9px; border-radius: 13px; }
+  .dash-card span { font-size: 10.5px; }
+  .dash-card b { font-size: 17px; }
+  .dash-actions { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .dash-actions .small-btn { flex: initial !important; min-height: 36px; font-size: 10.8px; }
+  .toast-wrap { right: 8px; left: 8px; bottom: 54px; width: auto; }
+  .toast { border-radius: 12px; padding: 9px 10px; font-size: 13px; }
+}
+
+@media (max-width: 390px) {
+  .tab-btn, .small-btn { font-size: 10.8px; padding-inline: 4px !important; }
+  .en, .ar { font-size: 13.7px; }
+  .option-en { font-size: 14.3px; }
+  .meaning { font-size: 11.8px; }
+}
+
+
+/* Flexible reset dialog */
+.reset-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(3, 7, 18, .72);
+  backdrop-filter: blur(8px);
+}
+.reset-overlay.show { display: flex; }
+.reset-dialog {
+  width: min(560px, 100%);
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(15,23,38,.98), rgba(17,24,39,.98));
+  color: var(--text);
+  box-shadow: 0 24px 70px rgba(0,0,0,.42);
+  padding: 18px;
+}
+.reset-dialog h3 {
+  margin: 0 0 6px;
+  font-size: 22px;
+}
+.reset-dialog p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.reset-options {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 12px;
+}
+.reset-choice {
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 16px;
+  background: rgba(255,255,255,.055);
+  color: var(--text);
+  padding: 12px 13px;
+  text-align: right;
+  cursor: pointer;
+  font: inherit;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+.reset-choice:hover {
+  background: rgba(255,255,255,.085);
+  transform: translateY(-1px);
+}
+.reset-choice strong {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 3px;
+}
+.reset-choice span {
+  display: block;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.reset-choice.reset-all { border-color: rgba(239,68,68,.34); background: rgba(239,68,68,.10); }
+.reset-choice.reset-exam { border-color: rgba(59,130,246,.36); background: rgba(59,130,246,.10); }
+.reset-choice.reset-mistakes { border-color: rgba(250,204,21,.36); background: rgba(250,204,21,.09); }
+.reset-dialog-footer {
+  display: flex;
+  justify-content: flex-start;
+  gap: 8px;
+}
+body.dialog-open { overflow: hidden; }
+@media (max-width: 760px) {
+  .reset-overlay { align-items: flex-end; padding: 10px; }
+  .reset-dialog { border-radius: 18px; padding: 14px; }
+  .reset-dialog h3 { font-size: 18px; }
+  .reset-dialog p { font-size: 12.5px; }
+  .reset-options { gap: 8px; margin: 12px 0 10px; }
+  .reset-choice { border-radius: 13px; padding: 10px 11px; }
+  .reset-choice strong { font-size: 13.5px; }
+  .reset-choice span { font-size: 11.5px; }
+}
+
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="container">
+    <div class="hero-card">
+      <h1>Histology</h1>
+      <div class="stats" aria-label="Exam statistics">
+        <div class="stat"><b id="totalCount">72</b><span>إجمالي الأسئلة</span></div>
+        <div class="stat"><b id="tfTotal">0</b><span>صح / خطأ</span></div>
+        <div class="stat"><b id="mcqTotal">72</b><span>اختيار من متعدد</span></div>
+        <div class="stat"><b id="wrongBox">0</b><span>أسئلة أخطأت فيها</span></div>
+        <div class="stat"><b id="savedBox">0</b><span>محفوظة للمراجعة</span></div>
+        <div class="stat"><b id="scoreBox">0 / 0</b><span>درجتك الحالية</span></div>
+      </div>
+      <div class="progress-wrap" title="نسبة الإجابات"><div class="progress-bar" id="progressBar"></div></div>
+    </div>
+  </div>
+</header>
+<nav class="toolbar">
+  <div class="container toolbar-inner">
+    <div class="tabs" role="tablist" aria-label="Question type tabs">
+      <button class="tab-btn active" data-tab="mcq" role="tab">اختيار من متعدد</button>
+      <button class="tab-btn" data-tab="tf" role="tab">صح / خطأ</button>
+      <button class="tab-btn" data-tab="mistakes" role="tab">أسئلة أخطأت فيها</button>
+      <button class="tab-btn" data-tab="saved" role="tab">أسئلة محفوظة للمراجعة</button>
+    </div>
+    <div class="controls">
+      <input class="search" id="searchBox" type="search" placeholder="ابحث برقم السؤال أو كلمة من السؤال..." />
+      <button class="small-btn primary" id="mapBtn">خريطة الأسئلة</button>
+      <button class="small-btn" id="shuffleBtn">لخبط ترتيب الأسئلة</button>
+      <button class="small-btn" id="showAllBtn">إظهار كل الشروح</button>
+      <button class="small-btn danger" id="resetBtn">إعادة المحاولة</button>
+    </div>
+  </div>
+</nav>
+<main class="container">
+  <section id="mcq" class="section active" aria-labelledby="mcqTitle">
+    <div class="section-title"><div><h2 id="mcqTitle">أسئلة الاختيار من متعدد</h2><p>اختر إجابة واحدة، وبعدها ستظهر الإجابة الصحيحة والشرح العربي.</p></div><p id="mcqCount"></p></div>
+    <div class="questions" id="mcqList"></div>
+  </section>
+  <section id="tf" class="section" aria-labelledby="tfTitle">
+    <div class="section-title"><div><h2 id="tfTitle">أسئلة الصح والخطأ</h2><p>اختر True أو False، وبعدها ستظهر الإجابة الصحيحة والشرح.</p></div><p id="tfCount"></p></div>
+    <div class="questions" id="tfList"></div>
+  </section>
+  <section id="mistakes" class="section" aria-labelledby="mistakesTitle">
+    <div class="section-title"><div><h2 id="mistakesTitle">أسئلة أخطأت فيها</h2><p>أي سؤال تختاره بإجابة خاطئة سيظهر هنا تلقائيًا مع إجابتك، والإجابة الصح، والشرح.</p></div><p id="mistakesCount"></p></div>
+    <div class="mistakes-dashboard" id="mistakesDashboard">
+      <div class="dash-card"><span>عدد الأسئلة الغلط</span><b id="dashWrongCount">0</b></div>
+      <div class="dash-card"><span>آخر سؤال غلط</span><b id="dashLastWrong">لا يوجد</b></div>
+      <div class="dash-actions">
+        <button class="small-btn primary" id="reviewMistakesBtn">راجع الأخطاء الآن</button>
+        <button class="small-btn warning" id="testMistakesBtn">اختبرني في الأخطاء فقط</button>
+        <button class="small-btn danger" id="clearMasteredBtn">مسح الأخطاء المتقنة</button>
+      </div>
+    </div>
+    <div class="questions" id="mistakesList"></div>
+  </section>
+  <section id="saved" class="section" aria-labelledby="savedTitle">
+    <div class="section-title"><div><h2 id="savedTitle">أسئلة محفوظة للمراجعة</h2><p>أي سؤال تضغط عليه “أضف إلى المراجعة” سيظهر هنا للرجوع إليه لاحقًا.</p></div><p id="savedCount"></p></div>
+    <div class="questions" id="savedList"></div>
+  </section>
+</main>
+<aside class="map-drawer" id="mapDrawer" aria-hidden="true">
+  <div class="map-panel">
+    <div class="map-head">
+      <div>
+        <h3>خريطة الأسئلة</h3>
+        <p>اضغط على رقم السؤال للانتقال إليه مباشرة.</p>
+      </div>
+      <button class="small-btn" id="closeMapBtn">إغلاق</button>
+    </div>
+    <div class="map-legend">
+      <span><i class="dot correct"></i> صح</span>
+      <span><i class="dot wrong"></i> غلط</span>
+      <span><i class="dot empty-dot"></i> لم يُجب</span>
+      <span><i class="dot current"></i> السؤال الحالي</span>
+      <span><i class="dot saved-dot"></i> محفوظ</span>
+    </div>
+    <div class="map-grid" id="mapGrid"></div>
+  </div>
+</aside>
+<button class="back-top" id="backTopBtn" type="button" aria-label="الرجوع إلى أعلى الصفحة" title="أعلى">↑</button>
+
+<div class="reset-overlay" id="resetOverlay" aria-hidden="true">
+  <div class="reset-dialog" role="dialog" aria-modal="true" aria-labelledby="resetDialogTitle">
+    <h3 id="resetDialogTitle">إعادة المحاولة</h3>
+    <p>اختار اللي عايز تعمله بالضبط عشان الأسئلة المحفوظة أو أسئلة الأخطاء ما تروحش منك بالغلط.</p>
+    <div class="reset-options">
+      <button class="reset-choice reset-exam" type="button" data-reset-action="exam-only">
+        <strong>إعادة الاختبار فقط</strong>
+        <span>يمسح إجاباتك والدرجة والتقدم، مع الحفاظ على أسئلة المراجعة المحفوظة.</span>
+      </button>
+      <button class="reset-choice reset-mistakes" type="button" data-reset-action="mistakes-only">
+        <strong>مسح أسئلة أخطأت فيها فقط</strong>
+        <span>يزيل الأسئلة من تبويب الأخطاء، مع بقاء أسئلة المراجعة المحفوظة كما هي.</span>
+      </button>
+      <button class="reset-choice reset-all" type="button" data-reset-action="all">
+        <strong>مسح كل شيء والبدء من جديد</strong>
+        <span>يمسح الإجابات، الأخطاء، والأسئلة المحفوظة للمراجعة.</span>
+      </button>
+    </div>
+    <div class="reset-dialog-footer">
+      <button class="small-btn" id="closeResetDialog" type="button">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
+<script>
+const QUESTIONS = [
+  {
+    "id": 1,
+    "type": "mcq",
+    "english": "The mature neuron is made up of all of the following EXCEPT:",
+    "arabic": "تتكوّن الخلية العصبية الناضجة من كل ما يلي ما عدا:",
+    "explanation": "المقصود بالأجزاء الرئيسية للخلية العصبية هو: جسم الخلية، والزوائد الشجرية، والمحور العصبي. النواة موجودة داخل جسم الخلية، لكنها لا تُعد جزءًا رئيسيًا مستقلًا مثل المحور أو الزوائد، لذلك هي الاستثناء في صياغة السؤال.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Cell body",
+        "meaning": "جسم الخلية"
+      },
+      {
+        "letter": "B",
+        "text": "Dendrites",
+        "meaning": "الزوائد الشجرية"
+      },
+      {
+        "letter": "C",
+        "text": "An axon",
+        "meaning": "المحور العصبي"
+      },
+      {
+        "letter": "D",
+        "text": "Nucleus",
+        "meaning": "النواة"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Nucleus - النواة"
+  },
+  {
+    "id": 2,
+    "type": "mcq",
+    "english": "Intracellular digestion is a chief function of the:",
+    "arabic": "الهضم داخل الخلية يُعد وظيفة أساسية لأي عضية؟",
+    "explanation": "الليسوسومات تحتوي إنزيمات هاضمة تعمل داخل الخلية على تكسير المواد المبتلعة والأجزاء التالفة من العضيات. لذلك عندما يظهر مصطلح intracellular digestion فالإجابة غالبًا تكون Lysosomes.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Golgi apparatus",
+        "meaning": "جهاز جولجي"
+      },
+      {
+        "letter": "B",
+        "text": "Endoplasmic reticulum",
+        "meaning": "الشبكة الإندوبلازمية"
+      },
+      {
+        "letter": "C",
+        "text": "Lysosomes",
+        "meaning": "الليسوسومات"
+      },
+      {
+        "letter": "D",
+        "text": "Residual bodies",
+        "meaning": "الأجسام المتبقية"
+      }
+    ],
+    "correct": "C",
+    "answerText": "C) Lysosomes - الليسوسومات"
+  },
+  {
+    "id": 3,
+    "type": "mcq",
+    "english": "Polymerized proteins that form microtubules, intermediate filaments, and actin filaments are:",
+    "arabic": "البروتينات المبلمرة التي تكوّن الأنابيب الدقيقة والخيوط المتوسطة وخيوط الأكتين تُسمّى:",
+    "explanation": "الهيكل الخلوي هو شبكة الدعم والحركة داخل الخلية، ويتكوّن من الأنابيب الدقيقة microtubules، والخيوط المتوسطة intermediate filaments، والخيوط الدقيقة actin microfilaments. هذه العناصر تحافظ على شكل الخلية وتساعد في الحركة والنقل الداخلي.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Organelles",
+        "meaning": "عضيات"
+      },
+      {
+        "letter": "B",
+        "text": "Ribosomes",
+        "meaning": "ريبوسومات"
+      },
+      {
+        "letter": "C",
+        "text": "Cytoskeleton",
+        "meaning": "الهيكل الخلوي"
+      },
+      {
+        "letter": "D",
+        "text": "Peroxisomes",
+        "meaning": "بيروكسيسومات"
+      }
+    ],
+    "correct": "C",
+    "answerText": "C) Cytoskeleton - الهيكل الخلوي"
+  },
+  {
+    "id": 4,
+    "type": "mcq",
+    "english": "The cell membrane provides mechanical support and structural integrity of the cell due to the presence of:",
+    "arabic": "يوفر الغشاء الخلوي دعمًا ميكانيكيًا وثباتًا تركيبيًا للخلية بسبب وجود:",
+    "explanation": "الكوليسترول يدخل بين جزيئات الفوسفوليبيد في الغشاء الخلوي، فينظم سيولة الغشاء ويمنحه ثباتًا ميكانيكيًا. لذلك وجوده مهم للحفاظ على سلامة الغشاء ومنع زيادة سيولته أو صلابته بشكل زائد.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Proteins",
+        "meaning": "البروتينات"
+      },
+      {
+        "letter": "B",
+        "text": "Cholesterol",
+        "meaning": "الكوليسترول"
+      },
+      {
+        "letter": "C",
+        "text": "Phospholipids",
+        "meaning": "الفوسفوليبيدات"
+      },
+      {
+        "letter": "D",
+        "text": "Glycoproteins",
+        "meaning": "الجليكوبروتينات"
+      }
+    ],
+    "correct": "B",
+    "answerText": "B) Cholesterol - الكوليسترول"
+  },
+  {
+    "id": 5,
+    "type": "mcq",
+    "english": "Basic tissue types include:",
+    "arabic": "تشمل أنواع الأنسجة الأساسية:",
+    "explanation": "الأنسجة الأساسية في الهستولوجي هي: النسيج الطلائي، والنسيج الضام، والنسيج العضلي، والنسيج العصبي. وبما أن الاختيارات تضم الطلائي والعضلي والعصبي، فالإجابة الصحيحة من الاختيارات هي: كل ما سبق.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Epithelium",
+        "meaning": "نسيج طلائي"
+      },
+      {
+        "letter": "B",
+        "text": "Muscle",
+        "meaning": "نسيج عضلي"
+      },
+      {
+        "letter": "C",
+        "text": "Nervous",
+        "meaning": "نسيج عصبي"
+      },
+      {
+        "letter": "D",
+        "text": "All of them",
+        "meaning": "كل ما سبق"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) All of them - كل ما سبق"
+  },
+  {
+    "id": 6,
+    "type": "mcq",
+    "english": "Details visible at the light microscopy level include:",
+    "arabic": "التفاصيل التي يمكن رؤيتها بالميكروسكوب الضوئي تشمل:",
+    "explanation": "الميكروسكوب الضوئي يسمح برؤية مكونات كبيرة نسبيًا داخل الخلية مثل النواة، والنوية، والسيتوبلازم. أما التفاصيل شديدة الدقة مثل الريبوسومات والوصلات المحكمة فتحتاج غالبًا إلى ميكروسكوب إلكتروني.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Nucleus",
+        "meaning": "النواة"
+      },
+      {
+        "letter": "B",
+        "text": "Nucleolus",
+        "meaning": "النوية"
+      },
+      {
+        "letter": "C",
+        "text": "Cytoplasm",
+        "meaning": "السيتوبلازم"
+      },
+      {
+        "letter": "D",
+        "text": "All of them",
+        "meaning": "كل ما سبق"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) All of them - كل ما سبق"
+  },
+  {
+    "id": 7,
+    "type": "mcq",
+    "english": "Electron microscope types include:",
+    "arabic": "تشمل أنواع الميكروسكوب الإلكتروني:",
+    "explanation": "الميكروسكوب الإلكتروني له نوعان مشهوران: TEM لدراسة التفاصيل الداخلية الدقيقة، وSEM لدراسة السطح والشكل ثلاثي الأبعاد. أما الميكروسكوب الفلوري فهو ميكروسكوب ضوئي يعتمد على الفلورسنس وليس ميكروسكوبًا إلكترونيًا.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Scanning electron microscope",
+        "meaning": "الميكروسكوب الإلكتروني الماسح"
+      },
+      {
+        "letter": "B",
+        "text": "Transmission electron microscope",
+        "meaning": "الميكروسكوب الإلكتروني النافذ"
+      },
+      {
+        "letter": "C",
+        "text": "Fluorescent microscope",
+        "meaning": "الميكروسكوب الفلوري"
+      },
+      {
+        "letter": "D",
+        "text": "A and B",
+        "meaning": "أ و ب"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) A and B - أ و ب"
+  },
+  {
+    "id": 8,
+    "type": "mcq",
+    "english": "From the functions of epithelium:",
+    "arabic": "من وظائف النسيج الطلائي:",
+    "explanation": "النسيج الطلائي يغطي الأسطح ويبطن التجاويف؛ لذلك يقوم بالحماية. كما يوجد في أماكن الامتصاص مثل الأمعاء، وفي الغدد المسؤولة عن الإفراز. لذلك الحماية والامتصاص والإفراز كلها وظائف صحيحة.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Protection from abrasion and injury",
+        "meaning": "الحماية من الاحتكاك والإصابة"
+      },
+      {
+        "letter": "B",
+        "text": "Absorption of material",
+        "meaning": "امتصاص المواد"
+      },
+      {
+        "letter": "C",
+        "text": "Secretion of mucus, hormones, enzymes",
+        "meaning": "إفراز المخاط والهرمونات والإنزيمات"
+      },
+      {
+        "letter": "D",
+        "text": "All of them",
+        "meaning": "كل ما سبق"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) All of them - كل ما سبق"
+  },
+  {
+    "id": 9,
+    "type": "mcq",
+    "english": "Each of the following statements concerning pseudostratified epithelium is true, EXCEPT:",
+    "arabic": "كل العبارات الآتية عن النسيج الطلائي الكاذب الطبقات صحيحة ما عدا:",
+    "explanation": "النسيج الكاذب الطبقات يبدو كأنه متعدد الطبقات، لكن كل خلاياه تلامس الغشاء القاعدي، وبعضها لا يصل إلى السطح. وقد يحتوي خلايا كأسية وأهدابًا كما في الجهاز التنفسي. لذلك العبارة الخاطئة هي أنه نسيج ضام؛ فهو نسيج طلائي.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "All its cells rest on the basement membrane",
+        "meaning": "كل خلاياه ترتكز على الغشاء القاعدي"
+      },
+      {
+        "letter": "B",
+        "text": "Contains goblet cells",
+        "meaning": "يحتوي خلايا كأسية"
+      },
+      {
+        "letter": "C",
+        "text": "It is connective tissue",
+        "meaning": "هو نسيج ضام"
+      },
+      {
+        "letter": "D",
+        "text": "Cilia at the apical surface",
+        "meaning": "قد يحتوي أهدابا على السطح القمي"
+      }
+    ],
+    "correct": "C",
+    "answerText": "C) It is connective tissue - هو نسيج ضام"
+  },
+  {
+    "id": 10,
+    "type": "mcq",
+    "english": "The epithelia are simple if:",
+    "arabic": "يكون النسيج الطلائي بسيطًا إذا:",
+    "explanation": "النسيج الطلائي البسيط simple epithelium يتكون من طبقة واحدة من الخلايا، ولذلك تكون كل خلاياه على اتصال بالغشاء القاعدي. أما النسيج الطلائي الطبقي stratified epithelium فيتكون من عدة طبقات، ولا تلامس كل خلاياه الغشاء القاعدي.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "All their cells rest on the basement membrane",
+        "meaning": "كل الخلايا ترتكز على الغشاء القاعدي"
+      },
+      {
+        "letter": "B",
+        "text": "Their cells are polarized",
+        "meaning": "خلاياه قطبية"
+      },
+      {
+        "letter": "C",
+        "text": "Not all their cells reach the apical surface",
+        "meaning": "ليست كل الخلايا تصل للسطح القمي"
+      },
+      {
+        "letter": "D",
+        "text": "Their cells are continuously sloughed",
+        "meaning": "خلاياه تتساقط باستمرار"
+      }
+    ],
+    "correct": "A",
+    "answerText": "A) All their cells rest on the basement membrane - كل الخلايا ترتكز على الغشاء القاعدي"
+  },
+  {
+    "id": 11,
+    "type": "mcq",
+    "english": "Each of the following statements concerning stratified squamous non-keratinized epithelium is true, EXCEPT:",
+    "arabic": "كل العبارات الآتية عن النسيج الطلائي الحرشفي الطبقي غير المتقرن صحيحة ما عدا:",
+    "explanation": "في النسيج الطلائي الحرشفي الطبقي غير المتقرن تكون الخلايا السطحية مفلطحة لكنها لا تزال محتفظة بأنويتها. أما الخلايا السطحية الخالية من الأنوية فتظهر في النسيج المتقرن مثل بشرة الجلد؛ لذلك وجود خلايا سطحية بلا أنوية هو الاستثناء.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Contains the spinulate/spinous cell layer",
+        "meaning": "يحتوي طبقة خلايا شوكية"
+      },
+      {
+        "letter": "B",
+        "text": "Contains the superficial layer of flat anucleate cells",
+        "meaning": "طبقته السطحية خلايا مفلطحة بلا أنوية"
+      },
+      {
+        "letter": "C",
+        "text": "Contains the basal layer with stem cells",
+        "meaning": "يحتوي طبقة قاعدية بها خلايا جذعية"
+      },
+      {
+        "letter": "D",
+        "text": "Lines the oral cavity, esophagus, rectum, and vagina",
+        "meaning": "يبطن الفم والمريء والمستقيم والمهبل"
+      }
+    ],
+    "correct": "B",
+    "answerText": "B) Contains the superficial layer of flat anucleate cells - طبقته السطحية خلايا مفلطحة بلا أنوية"
+  },
+  {
+    "id": 12,
+    "type": "mcq",
+    "english": "Each of the following statements concerning osteoclasts is true, EXCEPT:",
+    "arabic": "كل العبارات الآتية عن ناقضات العظم Osteoclasts صحيحة ما عدا:",
+    "explanation": "ناقضات العظم Osteoclasts مسؤولة عن تكسير العظم، وهي خلايا كبيرة متعددة الأنوية مشتقة من سلالة الوحيدات/الماكروفاج monocyte/macrophage lineage، وليست مشتقة من الخلايا العظمية الناضجة osteocytes. لذلك عبارة أنها مشتقة من osteocytes خاطئة.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Are derived from osteocytes",
+        "meaning": "مشتقة من الخلايا العظمية الناضجة osteocytes"
+      },
+      {
+        "letter": "B",
+        "text": "Are multinucleated giant cells",
+        "meaning": "خلايا عمالقة متعددة الأنوية"
+      },
+      {
+        "letter": "C",
+        "text": "Are located near the blood vessels",
+        "meaning": "توجد قرب الأوعية الدموية"
+      },
+      {
+        "letter": "D",
+        "text": "Possess osteolytic activity",
+        "meaning": "لها نشاط هادم للعظم"
+      }
+    ],
+    "correct": "A",
+    "answerText": "A) Are derived from osteocytes - مشتقة من الخلايا العظمية الناضجة osteocytes"
+  },
+  {
+    "id": 13,
+    "type": "mcq",
+    "english": "Each of the following statements concerning skeletal muscle tissue is true, EXCEPT:",
+    "arabic": "كل العبارات الآتية عن النسيج العضلي الهيكلي صحيحة ما عدا:",
+    "explanation": "العضلة الهيكلية مخططة وإرادية، وأليافها محاطة بطبقات من النسيج الضام مثل الإندوميزيوم endomysium. أما الأقراص البينية intercalated discs فهي علامة مميزة للعضلة القلبية وليست للعضلة الهيكلية.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Is derived from the myotome",
+        "meaning": "مشتق من myotome"
+      },
+      {
+        "letter": "B",
+        "text": "Consists of striated muscle fibers",
+        "meaning": "يتكون من ألياف عضلية مخططة"
+      },
+      {
+        "letter": "C",
+        "text": "Connective tissue surrounds each fiber",
+        "meaning": "يحيط نسيج ضام بكل ليفة"
+      },
+      {
+        "letter": "D",
+        "text": "Muscle fibers are joined by intercalated discs",
+        "meaning": "الألياف العضلية متصلة بأقراص بينية"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Muscle fibers are joined by intercalated discs - الألياف العضلية متصلة بأقراص بينية"
+  },
+  {
+    "id": 14,
+    "type": "mcq",
+    "english": "The type of epithelium that is found lining internal body compartments, blood vessels and lungs is:",
+    "arabic": "نوع النسيج الطلائي الذي يبطن بعض التجاويف الداخلية والأوعية الدموية والرئة هو:",
+    "explanation": "النسيج الطلائي الحرشفي البسيط simple squamous epithelium رقيق جدًا ومناسب للانتشار والتبادل السريع، لذلك يوجد في بطانة الأوعية الدموية endothelium، وبعض التجاويف الداخلية mesothelium، والحويصلات الهوائية في الرئة.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Simple squamous",
+        "meaning": "طلائي حرشفي بسيط"
+      },
+      {
+        "letter": "B",
+        "text": "Stratified squamous",
+        "meaning": "طلائي حرشفي طبقي"
+      },
+      {
+        "letter": "C",
+        "text": "Simple cuboidal",
+        "meaning": "طلائي مكعبي بسيط"
+      },
+      {
+        "letter": "D",
+        "text": "Stratified cuboidal",
+        "meaning": "طلائي مكعبي طبقي"
+      }
+    ],
+    "correct": "A",
+    "answerText": "A) Simple squamous - طلائي حرشفي بسيط"
+  },
+  {
+    "id": 15,
+    "type": "mcq",
+    "english": "The type of epithelium found where absorption or secretion takes place and is found in the kidney tubules is:",
+    "arabic": "نوع النسيج الطلائي الموجود في أماكن الامتصاص أو الإفراز، ويوجد في أنابيب الكلى، هو:",
+    "explanation": "النسيج الطلائي المكعبي البسيط simple cuboidal epithelium مناسب للإفراز والامتصاص، ويوجد في أنابيب الكلى kidney tubules وبعض قنوات الغدد. تكون خلاياه مكعبة تقريبًا ونواتها غالبًا مركزية.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Simple squamous",
+        "meaning": "حرشفي بسيط"
+      },
+      {
+        "letter": "B",
+        "text": "Simple cuboidal",
+        "meaning": "مكعبي بسيط"
+      },
+      {
+        "letter": "C",
+        "text": "Stratified squamous",
+        "meaning": "حرشفي طبقي"
+      },
+      {
+        "letter": "D",
+        "text": "Transitional",
+        "meaning": "انتقالي"
+      }
+    ],
+    "correct": "B",
+    "answerText": "B) Simple cuboidal - مكعبي بسيط"
+  },
+  {
+    "id": 16,
+    "type": "mcq",
+    "english": "Which one of the following describes the plasma membrane the best?",
+    "arabic": "أي اختيار يصف الغشاء البلازمي بأفضل صورة؟",
+    "explanation": "الوصف العلمي المعتمد للغشاء البلازمي هو نموذج الفسيفساء السائلة fluid mosaic model؛ فهو يتكوّن من طبقتين من الدهون الفوسفورية تتحرك داخلهما بروتينات. الغشاء ليس صلبًا وليس منفذًا لكل شيء، بل يتميز بالنفاذية الاختيارية selective permeability.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Rigid structure",
+        "meaning": "تركيب صلب"
+      },
+      {
+        "letter": "B",
+        "text": "Fragile structure",
+        "meaning": "تركيب هش"
+      },
+      {
+        "letter": "C",
+        "text": "Fluid mosaic",
+        "meaning": "نموذج الفسيفساء السائلة"
+      },
+      {
+        "letter": "D",
+        "text": "Permeable membrane",
+        "meaning": "غشاء منفذ"
+      }
+    ],
+    "correct": "C",
+    "answerText": "C) Fluid mosaic - نموذج الفسيفساء السائلة"
+  },
+  {
+    "id": 17,
+    "type": "mcq",
+    "english": "A transitional epithelium can be found in:",
+    "arabic": "يوجد النسيج الطلائي الانتقالي في:",
+    "explanation": "النسيج الطلائي الانتقالي transitional epithelium أو urothelium يوجد في الجهاز البولي، خصوصًا المثانة والحالب؛ لأنه يتحمل التمدد والانكماش. لذلك بطانة المثانة هي المثال الكلاسيكي.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Lining the urinary bladder",
+        "meaning": "بطانة المثانة البولية"
+      },
+      {
+        "letter": "B",
+        "text": "Lining the ducts that drain sweat glands",
+        "meaning": "بطانة قنوات الغدد العرقية"
+      },
+      {
+        "letter": "C",
+        "text": "Lining kidney tubules",
+        "meaning": "بطانة أنابيب الكلى"
+      },
+      {
+        "letter": "D",
+        "text": "Lining the stomach",
+        "meaning": "بطانة المعدة"
+      }
+    ],
+    "correct": "A",
+    "answerText": "A) Lining the urinary bladder - بطانة المثانة البولية"
+  },
+  {
+    "id": 18,
+    "type": "mcq",
+    "english": "The word hyaline means:",
+    "arabic": "تعني كلمة Hyaline:",
+    "explanation": "كلمة hyaline معناها زجاجي أو شفاف نسبيًا. لذلك الغضروف الزجاجي hyaline cartilage يكون له matrix متجانس زجاجي المظهر تحت الميكروسكوب.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Butterfly",
+        "meaning": "شبيه بالفراشة"
+      },
+      {
+        "letter": "B",
+        "text": "Star",
+        "meaning": "نجمي الشكل"
+      },
+      {
+        "letter": "C",
+        "text": "Glass",
+        "meaning": "شبيه بالزجاج"
+      },
+      {
+        "letter": "D",
+        "text": "U",
+        "meaning": "على شكل حرف U"
+      }
+    ],
+    "correct": "C",
+    "answerText": "C) Glass - شبيه بالزجاج"
+  },
+  {
+    "id": 19,
+    "type": "mcq",
+    "english": "Which of the following is a type of secretion in which some cytoplasm is lost with the product and is found in the mammary glands?",
+    "arabic": "أي نوع من الإفراز يفقد فيه جزء من السيتوبلازم مع المنتج الإفرازي، ويوجد في الغدد الثديية؟",
+    "explanation": "في الإفراز الأبوكريني apocrine secretion ينفصل الجزء القمي من الخلية ومعه جزء من السيتوبلازم والمنتج الإفرازي. بعض إفرازات الغدة الثديية تُعد مثالًا مهمًا عليه، بينما الإفراز الميروكريني merocrine يتم بالإخراج الخلوي دون فقد جزء من السيتوبلازم.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Holocrine",
+        "meaning": "إفراز هولوكريني"
+      },
+      {
+        "letter": "B",
+        "text": "Merocrine",
+        "meaning": "إفراز ميروكريني"
+      },
+      {
+        "letter": "C",
+        "text": "Apocrine",
+        "meaning": "إفراز أبوكريني"
+      },
+      {
+        "letter": "D",
+        "text": "Mucous",
+        "meaning": "إفراز مخاطي"
+      }
+    ],
+    "correct": "C",
+    "answerText": "C) Apocrine - إفراز أبوكريني"
+  },
+  {
+    "id": 20,
+    "type": "mcq",
+    "english": "The cells of the cartilage are known as:",
+    "arabic": "تُسمّى خلايا الغضروف:",
+    "explanation": "الخلايا الغضروفية الناضجة تُسمّى chondrocytes، وتعيش داخل فراغات تسمى lacunae في المادة بين الخلوية. أما osteocytes وosteoblasts وosteoclasts فهي خلايا مرتبطة بالعظم.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Osteocytes",
+        "meaning": "خلايا عظمية"
+      },
+      {
+        "letter": "B",
+        "text": "Osteoblasts",
+        "meaning": "بانيات العظم"
+      },
+      {
+        "letter": "C",
+        "text": "Osteoclasts",
+        "meaning": "ناقضات العظم"
+      },
+      {
+        "letter": "D",
+        "text": "Chondrocytes",
+        "meaning": "خلايا غضروفية"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Chondrocytes - خلايا غضروفية"
+  },
+  {
+    "id": 21,
+    "type": "mcq",
+    "english": "Cells that have storage properties are called:",
+    "arabic": "الخلايا ذات وظيفة التخزين تُسمّى:",
+    "explanation": "الخلايا الدهنية adipocytes وظيفتها الأساسية تخزين الدهون في صورة triglycerides؛ لذلك تُعد مخزنًا للطاقة وتساعد أيضًا في العزل والحماية.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Fibroblasts",
+        "meaning": "الخلايا الليفية"
+      },
+      {
+        "letter": "B",
+        "text": "Macrophages",
+        "meaning": "الماكروفاج"
+      },
+      {
+        "letter": "C",
+        "text": "Adipose cells",
+        "meaning": "الخلايا الدهنية"
+      },
+      {
+        "letter": "D",
+        "text": "Mast cells",
+        "meaning": "الخلايا البدينة"
+      }
+    ],
+    "correct": "C",
+    "answerText": "C) Adipose cells - الخلايا الدهنية"
+  },
+  {
+    "id": 22,
+    "type": "mcq",
+    "english": "The dominant (strongest) fiber type in dense fibrous connective tissue is:",
+    "arabic": "أقوى وأكثر أنواع الألياف سيادة في النسيج الضام الليفي الكثيف هي:",
+    "explanation": "النسيج الضام الليفي الكثيف dense fibrous connective tissue يتميز بكثرة ألياف الكولاجين التي تمنحه قوة شد عالية. الأوتار والأربطة أمثلة مهمة على هذا النوع، لذلك collagen هو الاختيار الصحيح.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Collagen",
+        "meaning": "الكولاجين"
+      },
+      {
+        "letter": "B",
+        "text": "Elastin",
+        "meaning": "الإيلاستين"
+      },
+      {
+        "letter": "C",
+        "text": "Actin",
+        "meaning": "الأكتين"
+      },
+      {
+        "letter": "D",
+        "text": "Cartilage",
+        "meaning": "الغضروف"
+      }
+    ],
+    "correct": "A",
+    "answerText": "A) Collagen - الكولاجين"
+  },
+  {
+    "id": 23,
+    "type": "mcq",
+    "english": "Of the following cellular modifications associated with epithelia, which provides a morphological barrier between adjacent cells?",
+    "arabic": "أي تعديل خلوي في الظهارة يعمل كحاجز بين الخلايا المتجاورة؟",
+    "explanation": "الوصلة المحكمة tight junction أو zonula occludens تغلق المسافة بين الخلايا المجاورة قرب السطح القمي، فتمنع مرور المواد بين الخلايا. لذلك تُعد حاجزًا barrier أكثر من كونها وصلة تثبيت فقط.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Macula adherens",
+        "meaning": "بقعة لاصقة / ديسموسوم"
+      },
+      {
+        "letter": "B",
+        "text": "Zonula adherens",
+        "meaning": "حزام لاصق"
+      },
+      {
+        "letter": "C",
+        "text": "Glycocalyx",
+        "meaning": "الغليكوكاليكس"
+      },
+      {
+        "letter": "D",
+        "text": "Zonula occludens",
+        "meaning": "الوصلة المحكمة"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Zonula occludens - الوصلة المحكمة"
+  },
+  {
+    "id": 24,
+    "type": "mcq",
+    "english": "What type of epithelium forms the epidermis?",
+    "arabic": "ما نوع النسيج الطلائي الذي يكوّن البشرة Epidermis؟",
+    "explanation": "البشرة تحتاج طبقات للحماية من الاحتكاك والجفاف، لذلك تتكون من نسيج طلائي حرشفي طبقي متقرن stratified squamous keratinized epithelium. كلمة stratified تعني متعدد الطبقات، وsquamous تعني أن الخلايا السطحية مفلطحة.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Simple squamous epithelium",
+        "meaning": "طلائي حرشفي بسيط"
+      },
+      {
+        "letter": "B",
+        "text": "Simple cuboidal epithelium",
+        "meaning": "طلائي مكعبي بسيط"
+      },
+      {
+        "letter": "C",
+        "text": "Simple columnar epithelium",
+        "meaning": "طلائي عمودي بسيط"
+      },
+      {
+        "letter": "D",
+        "text": "Stratified squamous epithelium",
+        "meaning": "طلائي حرشفي طبقي"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Stratified squamous epithelium - طلائي حرشفي طبقي"
+  },
+  {
+    "id": 25,
+    "type": "mcq",
+    "english": "The muscle that is located in the walls of hollow internal organs is:",
+    "arabic": "العضلة الموجودة في جدران الأعضاء الداخلية المجوفة هي:",
+    "explanation": "العضلات الملساء smooth muscle توجد في جدران الأعضاء المجوفة مثل الأمعاء والمثانة والأوعية الدموية. وظيفتها تحريك المحتويات أو تنظيم قطر العضو، وهي لا إرادية وغير مخططة.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Skeletal muscle",
+        "meaning": "عضلة هيكلية"
+      },
+      {
+        "letter": "B",
+        "text": "Smooth muscle",
+        "meaning": "عضلة ملساء"
+      },
+      {
+        "letter": "C",
+        "text": "Cardiac muscle",
+        "meaning": "عضلة قلبية"
+      },
+      {
+        "letter": "D",
+        "text": "Voluntary muscle",
+        "meaning": "عضلة إرادية"
+      }
+    ],
+    "correct": "B",
+    "answerText": "B) Smooth muscle - عضلة ملساء"
+  },
+  {
+    "id": 26,
+    "type": "mcq",
+    "english": "The mature neuron is made up of all of the following EXCEPT:",
+    "arabic": "تتكوّن الخلية العصبية الناضجة من كل ما يلي ما عدا:",
+    "explanation": "نفس فكرة السؤال السابق: الأجزاء الرئيسية للخلية العصبية هي جسم الخلية cell body، والزوائد الشجرية dendrites، والمحور العصبي axon. النواة موجودة داخل جسم الخلية، لكنها ليست جزءًا رئيسيًا مستقلًا في هذا التصنيف.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Cell body",
+        "meaning": "جسم الخلية"
+      },
+      {
+        "letter": "B",
+        "text": "Dendrites",
+        "meaning": "الزوائد الشجرية"
+      },
+      {
+        "letter": "C",
+        "text": "An axon",
+        "meaning": "المحور العصبي"
+      },
+      {
+        "letter": "D",
+        "text": "Nucleus",
+        "meaning": "النواة"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Nucleus - النواة"
+  },
+  {
+    "id": 27,
+    "type": "mcq",
+    "english": "The function of smooth muscle is to:",
+    "arabic": "وظيفة العضلة الملساء هي:",
+    "explanation": "العضلات الملساء في القناة الهضمية تعمل بحركة دودية peristalsis لدفع الطعام للأمام. ضخ الدم وظيفة العضلة القلبية، أما توليد الحرارة فليس الوظيفة الأساسية المقصودة هنا.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Create heat",
+        "meaning": "توليد حرارة"
+      },
+      {
+        "letter": "B",
+        "text": "Pump blood into the circulatory system",
+        "meaning": "ضخ الدم في الدورة الدموية"
+      },
+      {
+        "letter": "C",
+        "text": "Propel food through the GI tract",
+        "meaning": "دفع الطعام خلال الجهاز الهضمي"
+      },
+      {
+        "letter": "D",
+        "text": "Cushion organs",
+        "meaning": "تبطين وحماية الأعضاء"
+      }
+    ],
+    "correct": "C",
+    "answerText": "C) Propel food through the GI tract - دفع الطعام خلال الجهاز الهضمي"
+  },
+  {
+    "id": 28,
+    "type": "mcq",
+    "english": "Cells that remove damaged cells or pathogens from connective tissue are:",
+    "arabic": "الخلايا التي تزيل الخلايا التالفة أو الميكروبات من النسيج الضام هي:",
+    "explanation": "الماكروفاج تقوم بعملية البلعمة phagocytosis؛ أي تبتلع الميكروبات وبقايا الخلايا التالفة. لذلك تُعد جزءًا مهمًا من الدفاع المناعي داخل النسيج الضام.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Fibroblasts",
+        "meaning": "خلايا ليفية"
+      },
+      {
+        "letter": "B",
+        "text": "Adipocytes",
+        "meaning": "خلايا دهنية"
+      },
+      {
+        "letter": "C",
+        "text": "Melanocytes",
+        "meaning": "خلايا صبغية"
+      },
+      {
+        "letter": "D",
+        "text": "Macrophages",
+        "meaning": "ماكروفاج"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Macrophages - ماكروفاج"
+  },
+  {
+    "id": 29,
+    "type": "mcq",
+    "english": "Skeletal muscle differs from the other two types of muscle tissue in that skeletal muscle:",
+    "arabic": "تختلف العضلة الهيكلية عن النوعين الآخرين من العضلات في أنها:",
+    "explanation": "الإجابة الأدق علميًا هي C؛ لأن العضلة الهيكلية هي النوع العضلي الأساسي الذي يمكن التحكم فيه إراديًا. أما وجود التخطيط فليس فرقًا خاصًا بها وحدها، لأن العضلة القلبية مخططة أيضًا.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Has visible striations",
+        "meaning": "لها تخطيطات واضحة"
+      },
+      {
+        "letter": "B",
+        "text": "Has only one nucleus per cell",
+        "meaning": "لها نواة واحدة فقط في كل خلية"
+      },
+      {
+        "letter": "C",
+        "text": "Is the only muscle tissue controlled voluntarily",
+        "meaning": "هي النسيج العضلي الوحيد الذي يُتحكم فيه إراديًا"
+      },
+      {
+        "letter": "D",
+        "text": "A and C",
+        "meaning": "أ و ج"
+      }
+    ],
+    "correct": "C",
+    "answerText": "C) Is the only muscle tissue controlled voluntarily - هي النسيج العضلي الوحيد الذي يُتحكم فيه إراديًا"
+  },
+  {
+    "id": 30,
+    "type": "mcq",
+    "english": "Close examination of an organ reveals a lining of several layers of cells. The layers are avascular and regenerate well. One surface is open to the internal cavity of the organ and protection and absorption are its functions. This tissue is probably:",
+    "arabic": "فحص عضو أظهر بطانة من عدة طبقات من الخلايا، لا تحتوي أوعية دموية وتتجدد جيدًا، وأحد أسطحها مفتوح لتجويف العضو، ووظائفها الحماية والامتصاص. هذا النسيج غالبًا هو:",
+    "explanation": "النسيج الطلائي يغطي الأسطح ويبطن التجاويف، وغالبًا يكون عديم الأوعية avascular ويتغذى بالانتشار من النسيج الضام تحته. كما أن له قدرة عالية على التجدد، وتشمل وظائفه الحماية والامتصاص والإفراز.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Epithelium",
+        "meaning": "نسيج طلائي"
+      },
+      {
+        "letter": "B",
+        "text": "Muscle",
+        "meaning": "نسيج عضلي"
+      },
+      {
+        "letter": "C",
+        "text": "Nervous",
+        "meaning": "نسيج عصبي"
+      },
+      {
+        "letter": "D",
+        "text": "Connective tissue",
+        "meaning": "نسيج ضام"
+      }
+    ],
+    "correct": "A",
+    "answerText": "A) Epithelium - نسيج طلائي"
+  },
+  {
+    "id": 31,
+    "type": "mcq",
+    "english": "What is this type of epithelial cell? Location: glands, ducts, portions of kidney tubules, thyroid glands. Function: limited protection, secretion, absorption.",
+    "arabic": "ما نوع النسيج الطلائي الموجود في الغدد، والقنوات، وأجزاء من أنابيب الكلى، والغدة الدرقية، ووظيفته حماية محدودة وإفراز وامتصاص؟",
+    "explanation": "النسيج الطلائي المكعبي البسيط simple cuboidal epithelium يوجد في kidney tubules وبعض قنوات الغدد، وتكون خلاياه مكعبة تقريبًا. وظيفته الأساسية الإفراز والامتصاص مع حماية محدودة.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Simple cuboidal",
+        "meaning": "طلائي مكعبي بسيط"
+      },
+      {
+        "letter": "B",
+        "text": "Simple squamous",
+        "meaning": "طلائي حرشفي بسيط"
+      },
+      {
+        "letter": "C",
+        "text": "Stratified cuboidal",
+        "meaning": "طلائي مكعبي طبقي"
+      },
+      {
+        "letter": "D",
+        "text": "Simple columnar",
+        "meaning": "طلائي عمودي بسيط"
+      }
+    ],
+    "correct": "A",
+    "answerText": "A) Simple cuboidal - طلائي مكعبي بسيط"
+  },
+  {
+    "id": 32,
+    "type": "mcq",
+    "english": "Which of the following is NOT primarily composed of connective tissue?",
+    "arabic": "أي مما يلي لا يتكوّن أساسًا من نسيج ضام؟",
+    "explanation": "الحبل الشوكي في الأساس نسيج عصبي وليس نسيجًا ضامًا. أما الارتفاق العاني فيحتوي غضروفًا ليفيًا، والرباط والنسيج الضام الرخو كلاهما من أنواع النسيج الضام.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Spinal cord",
+        "meaning": "الحبل الشوكي"
+      },
+      {
+        "letter": "B",
+        "text": "Pubic symphysis",
+        "meaning": "الارتفاق العاني"
+      },
+      {
+        "letter": "C",
+        "text": "Ligament",
+        "meaning": "رباط"
+      },
+      {
+        "letter": "D",
+        "text": "Areolar tissue",
+        "meaning": "نسيج ضام رخو"
+      }
+    ],
+    "correct": "A",
+    "answerText": "A) Spinal cord - الحبل الشوكي"
+  },
+  {
+    "id": 33,
+    "type": "mcq",
+    "english": "Which cell is the most abundant cell in the epidermis?",
+    "arabic": "ما أكثر خلية وجودًا في البشرة Epidermis؟",
+    "explanation": "الخلايا الكيراتينية keratinocytes هي الخلايا الأساسية في البشرة وتشكل الغالبية العظمى منها. وظيفتها إنتاج الكيراتين وتكوين حاجز حماية الجلد.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Langerhans cell",
+        "meaning": "خلية النجرهانس"
+      },
+      {
+        "letter": "B",
+        "text": "Keratinocyte",
+        "meaning": "خلية كيراتينية"
+      },
+      {
+        "letter": "C",
+        "text": "Melanocyte",
+        "meaning": "خلية ميالنية"
+      },
+      {
+        "letter": "D",
+        "text": "Merkel cell",
+        "meaning": "خلية ميركل"
+      }
+    ],
+    "correct": "B",
+    "answerText": "B) Keratinocyte - خلية كيراتينية"
+  },
+  {
+    "id": 34,
+    "type": "mcq",
+    "english": "Which type of cartilage is the most abundant?",
+    "arabic": "أي نوع من الغضاريف هو الأكثر انتشارًا في الجسم؟",
+    "explanation": "الغضروف الزجاجي hyaline cartilage هو أكثر أنواع الغضاريف انتشارًا، ويوجد في الأسطح المفصلية، والحلقات التنفسية، ونهايات الضلوع. يتميز بمادة بين خلوية زجاجية ومتجانسة.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Hyaline cartilage",
+        "meaning": "غضروف زجاجي"
+      },
+      {
+        "letter": "B",
+        "text": "Elastic cartilage",
+        "meaning": "غضروف مرن"
+      },
+      {
+        "letter": "C",
+        "text": "Fibrocartilage",
+        "meaning": "غضروف ليفي"
+      },
+      {
+        "letter": "D",
+        "text": "Hyaline and elastic cartilage equally",
+        "meaning": "الغضروف الزجاجي والمرن بالتساوي"
+      }
+    ],
+    "correct": "A",
+    "answerText": "A) Hyaline cartilage - غضروف زجاجي"
+  },
+  {
+    "id": 35,
+    "type": "mcq",
+    "english": "What are neurons in the retina?",
+    "arabic": "ما نوع الخلايا العصبية الموجودة في الشبكية؟",
+    "explanation": "الخلايا العصبية ثنائية القطب bipolar neurons من أمثلتها الكلاسيكية خلايا الشبكية وبعض خلايا الشم. تمتلك هذه الخلية امتدادين: امتدادًا يستقبل الإشارة وامتدادًا ينقلها.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Unipolar",
+        "meaning": "أحادية القطب"
+      },
+      {
+        "letter": "B",
+        "text": "Pseudo-unipolar",
+        "meaning": "كاذبة أحادية القطب"
+      },
+      {
+        "letter": "C",
+        "text": "Bipolar",
+        "meaning": "ثنائية القطب"
+      },
+      {
+        "letter": "D",
+        "text": "Multipolar",
+        "meaning": "متعددة الأقطاب"
+      }
+    ],
+    "correct": "C",
+    "answerText": "C) Bipolar - ثنائية القطب"
+  },
+  {
+    "id": 36,
+    "type": "mcq",
+    "english": "What do you call the space where a chondrocyte sits in?",
+    "arabic": "ما اسم الفراغ الذي توجد بداخله الخلية الغضروفية؟",
+    "explanation": "الخلايا الغضروفية chondrocytes تعيش داخل فراغات في المادة بين الخلوية تُسمّى lacunae. هذه علامة مهمة للتعرّف على الغضروف تحت الميكروسكوب.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Space of Disse",
+        "meaning": "فراغ ديسه"
+      },
+      {
+        "letter": "B",
+        "text": "Space of Mall",
+        "meaning": "فراغ مال"
+      },
+      {
+        "letter": "C",
+        "text": "Vacuole",
+        "meaning": "فجوة"
+      },
+      {
+        "letter": "D",
+        "text": "Lacuna",
+        "meaning": "لاكُونة / فجوة غضروفية"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Lacuna - لاكُونة / فجوة غضروفية"
+  },
+  {
+    "id": 37,
+    "type": "mcq",
+    "english": "What structure contributes to the cell cytoskeleton?",
+    "arabic": "أي تركيب يساهم في تكوين الهيكل الخلوي؟",
+    "explanation": "الخيوط الدقيقة microfilaments هي خيوط أكتين وتُعد جزءًا أساسيًا من الهيكل الخلوي cytoskeleton. أما الريبوسومات فمسؤولة عن تصنيع البروتين، والبيروكسيسومات عن الأكسدة وإزالة السموم.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Ribosomes",
+        "meaning": "ريبوسومات"
+      },
+      {
+        "letter": "B",
+        "text": "Peroxisome",
+        "meaning": "بيروكسيسوم"
+      },
+      {
+        "letter": "C",
+        "text": "Microfilaments",
+        "meaning": "خيوط دقيقة"
+      },
+      {
+        "letter": "D",
+        "text": "Centrioles",
+        "meaning": "مريكزات"
+      }
+    ],
+    "correct": "C",
+    "answerText": "C) Microfilaments - خيوط دقيقة"
+  },
+  {
+    "id": 38,
+    "type": "mcq",
+    "english": "Intracellular digestion is a chief function of the:",
+    "arabic": "الهضم داخل الخلية يُعد وظيفة أساسية لأي عضية؟",
+    "explanation": "السؤال مكرر: الليسوسومات هي عضيات الهضم الداخلي، لأنها تحتوي إنزيمات قادرة على تكسير البروتينات والدهون والمواد الغريبة داخل الخلية.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Golgi apparatus",
+        "meaning": "جهاز جولجي"
+      },
+      {
+        "letter": "B",
+        "text": "Endoplasmic reticulum",
+        "meaning": "الشبكة الإندوبلازمية"
+      },
+      {
+        "letter": "C",
+        "text": "Lysosomes",
+        "meaning": "الليسوسومات"
+      },
+      {
+        "letter": "D",
+        "text": "Residual bodies",
+        "meaning": "الأجسام المتبقية"
+      }
+    ],
+    "correct": "C",
+    "answerText": "C) Lysosomes - الليسوسومات"
+  },
+  {
+    "id": 39,
+    "type": "mcq",
+    "english": "Which leukocyte has a multi-lobed (3-5 lobes) nucleus?",
+    "arabic": "أي خلية دم بيضاء لها نواة متعددة الفصوص من 3 إلى 5 فصوص؟",
+    "explanation": "النيوتروفيل لها نواة مقسّمة segmented أو متعددة الفصوص غالبًا من 3 إلى 5 فصوص. الإيزينوفيل غالبًا ثنائية الفص، والليمفوسايت نواتها كبيرة مستديرة، والمونوسايت نواتها كلوية الشكل.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Neutrophil",
+        "meaning": "نيوتروفيل"
+      },
+      {
+        "letter": "B",
+        "text": "Lymphocytes",
+        "meaning": "ليمفوسايت"
+      },
+      {
+        "letter": "C",
+        "text": "Monocytes",
+        "meaning": "مونوسايت"
+      },
+      {
+        "letter": "D",
+        "text": "Eosinophil",
+        "meaning": "إيزينوفيل"
+      }
+    ],
+    "correct": "A",
+    "answerText": "A) Neutrophil - نيوتروفيل"
+  },
+  {
+    "id": 40,
+    "type": "mcq",
+    "english": "What type of muscle is specialized for contraction?",
+    "arabic": "أي نوع من العضلات متخصص في الانقباض؟",
+    "explanation": "كل أنواع النسيج العضلي متخصصة في الانقباض: العضلة الهيكلية skeletal إرادية ومخططة، والعضلة القلبية cardiac لا إرادية ومخططة، والعضلة الملساء smooth لا إرادية وغير مخططة.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Skeletal muscle",
+        "meaning": "عضلة هيكلية"
+      },
+      {
+        "letter": "B",
+        "text": "Cardiac muscle",
+        "meaning": "عضلة قلبية"
+      },
+      {
+        "letter": "C",
+        "text": "Smooth muscle",
+        "meaning": "عضلة ملساء"
+      },
+      {
+        "letter": "D",
+        "text": "Skeletal, cardiac and smooth muscle",
+        "meaning": "العضلات الهيكلية والقلبية والملساء"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Skeletal, cardiac and smooth muscle - العضلات الهيكلية والقلبية والملساء"
+  },
+  {
+    "id": 41,
+    "type": "mcq",
+    "english": "Polymerized proteins that form microtubules, intermediate filaments, and actin filaments are:",
+    "arabic": "البروتينات المبلمرة التي تكوّن الأنابيب الدقيقة والخيوط المتوسطة وخيوط الأكتين تُسمّى:",
+    "explanation": "هذا تعريف مباشر للهيكل الخلوي cytoskeleton؛ فهو يتكوّن من microtubules وintermediate filaments وmicrofilaments، وهو مسؤول عن الشكل والدعم والحركة داخل الخلية.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Organelles",
+        "meaning": "عضيات"
+      },
+      {
+        "letter": "B",
+        "text": "Ribosomes",
+        "meaning": "ريبوسومات"
+      },
+      {
+        "letter": "C",
+        "text": "Cytoskeleton",
+        "meaning": "الهيكل الخلوي"
+      },
+      {
+        "letter": "D",
+        "text": "Peroxisomes",
+        "meaning": "بيروكسيسومات"
+      }
+    ],
+    "correct": "C",
+    "answerText": "C) Cytoskeleton - الهيكل الخلوي"
+  },
+  {
+    "id": 42,
+    "type": "mcq",
+    "english": "Which of the following can be classified as specialized connective tissue?",
+    "arabic": "أي مما يلي يُصنّف كنسيج ضام متخصص؟",
+    "explanation": "الدم يُعد نسيجًا ضامًا متخصصًا لأنه يحتوي خلايا ومادة بين خلوية سائلة هي البلازما. أما النسيج الضام الكثيف فيُعد غالبًا من connective tissue proper وليس من الأنسجة الضامة المتخصصة في هذا التقسيم.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Mesenchyme",
+        "meaning": "ميزنشيم"
+      },
+      {
+        "letter": "B",
+        "text": "Mucous connective tissue",
+        "meaning": "نسيج ضام مخاطي"
+      },
+      {
+        "letter": "C",
+        "text": "Dense connective tissue",
+        "meaning": "نسيج ضام كثيف"
+      },
+      {
+        "letter": "D",
+        "text": "Blood",
+        "meaning": "الدم"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Blood - الدم"
+  },
+  {
+    "id": 43,
+    "type": "mcq",
+    "english": "Which of the following layers comprise the skin?",
+    "arabic": "أي الطبقات التالية تكوّن الجلد؟",
+    "explanation": "الجلد الحقيقي يتكوّن من البشرة epidermis والأدمة dermis. أما hypodermis أو subcutaneous tissue فيقع تحت الجلد ويساعد في التثبيت والتخزين، لكنه لا يُعد جزءًا أساسيًا من الجلد في التقسيم الهستولوجي.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Epidermis",
+        "meaning": "البشرة"
+      },
+      {
+        "letter": "B",
+        "text": "Dermis",
+        "meaning": "الأدمة"
+      },
+      {
+        "letter": "C",
+        "text": "Hypodermis",
+        "meaning": "تحت الجلد"
+      },
+      {
+        "letter": "D",
+        "text": "Epidermis and dermis",
+        "meaning": "البشرة والأدمة"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Epidermis and dermis - البشرة والأدمة"
+  },
+  {
+    "id": 44,
+    "type": "mcq",
+    "english": "The cell membrane provides mechanical support and structural integrity of the cell due to the presence of:",
+    "arabic": "يوفر الغشاء الخلوي دعمًا ميكانيكيًا وثباتًا تركيبيًا للخلية بسبب وجود:",
+    "explanation": "السؤال مكرر: الكوليسترول يثبت الغشاء الخلوي وينظم سيولته، لذلك يحافظ على سلامة الغشاء ومرونته المناسبة.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Proteins",
+        "meaning": "البروتينات"
+      },
+      {
+        "letter": "B",
+        "text": "Cholesterol",
+        "meaning": "الكوليسترول"
+      },
+      {
+        "letter": "C",
+        "text": "Phospholipids",
+        "meaning": "الفوسفوليبيدات"
+      },
+      {
+        "letter": "D",
+        "text": "Glycoproteins",
+        "meaning": "الجليكوبروتينات"
+      }
+    ],
+    "correct": "B",
+    "answerText": "B) Cholesterol - الكوليسترول"
+  },
+  {
+    "id": 45,
+    "type": "mcq",
+    "english": "What type of tissue lines most of the gastrointestinal tract?",
+    "arabic": "ما نوع النسيج الذي يبطن معظم القناة الهضمية؟",
+    "explanation": "معظم القناة الهضمية تحتاج إلى امتصاص وإفراز، لذلك تبطن بنسيج طلائي عمودي بسيط simple columnar epithelium، خصوصًا المعدة والأمعاء. من الاستثناءات المريء، إذ يغلب عليه النسيج الحرشفي الطبقي للحماية.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Simple squamous epithelium",
+        "meaning": "حرشفي بسيط"
+      },
+      {
+        "letter": "B",
+        "text": "Simple cuboidal epithelium",
+        "meaning": "مكعبي بسيط"
+      },
+      {
+        "letter": "C",
+        "text": "Simple columnar epithelium",
+        "meaning": "عمودي بسيط"
+      },
+      {
+        "letter": "D",
+        "text": "Stratified squamous epithelium",
+        "meaning": "حرشفي طبقي"
+      }
+    ],
+    "correct": "C",
+    "answerText": "C) Simple columnar epithelium - عمودي بسيط"
+  },
+  {
+    "id": 46,
+    "type": "mcq",
+    "english": "What type of tissue makes up the dermis of the skin?",
+    "arabic": "ما نوع النسيج الذي يكوّن الأدمة Dermis في الجلد؟",
+    "explanation": "الأدمة تتعرض لقوى شد من اتجاهات مختلفة، لذلك يغلب عليها النسيج الضام الكثيف غير المنتظم dense irregular connective tissue، حيث تُرتب ألياف الكولاجين في اتجاهات متعددة لتعطي الجلد قوة ومرونة.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Mucous connective tissue",
+        "meaning": "نسيج ضام مخاطي"
+      },
+      {
+        "letter": "B",
+        "text": "Loose irregular connective tissue",
+        "meaning": "نسيج ضام رخو غير منتظم"
+      },
+      {
+        "letter": "C",
+        "text": "Dense irregular connective tissue",
+        "meaning": "نسيج ضام كثيف غير منتظم"
+      },
+      {
+        "letter": "D",
+        "text": "Dense regular connective tissue",
+        "meaning": "نسيج ضام كثيف منتظم"
+      }
+    ],
+    "correct": "C",
+    "answerText": "C) Dense irregular connective tissue - نسيج ضام كثيف غير منتظم"
+  },
+  {
+    "id": 47,
+    "type": "mcq",
+    "english": "What structure is at the base of cilia?",
+    "arabic": "ما التركيب الموجود عند قاعدة الأهداب؟",
+    "explanation": "قاعدة الهدب تحتوي جسمًا قاعديًا basal body، وهو تركيب مشتق من المريكز centriole وينظم الأنابيب الدقيقة الخاصة بالهدب. الخيوط الدقيقة microfilaments ليست قاعدة الأهداب؛ فالأهداب تعتمد أساسًا على microtubules.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Ribosomes",
+        "meaning": "ريبوسومات"
+      },
+      {
+        "letter": "B",
+        "text": "Peroxisomes",
+        "meaning": "بيروكسيسومات"
+      },
+      {
+        "letter": "C",
+        "text": "Microfilaments",
+        "meaning": "خيوط دقيقة"
+      },
+      {
+        "letter": "D",
+        "text": "Centrioles",
+        "meaning": "أجسام قاعدية/مريكزات"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Centrioles - أجسام قاعدية/مريكزات"
+  },
+  {
+    "id": 48,
+    "type": "mcq",
+    "english": "Which of the following is NOT considered an inclusion?",
+    "arabic": "أي مما يلي لا يُعد من inclusions داخل الخلية؟",
+    "explanation": "الـ inclusions هي مواد مخزنة أو تراكمات غير حية نسبيًا داخل الخلية مثل pigment وglycogen وlipid. أما الميتوكوندريا فهي عضية حقيقية لها غشاء ووظيفة حيوية في إنتاج الطاقة، لذلك لا تُعد inclusion.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Pigment",
+        "meaning": "صبغة"
+      },
+      {
+        "letter": "B",
+        "text": "Glycogen",
+        "meaning": "جليكوجين"
+      },
+      {
+        "letter": "C",
+        "text": "Lipid",
+        "meaning": "دهون"
+      },
+      {
+        "letter": "D",
+        "text": "Mitochondria",
+        "meaning": "ميتوكوندريا"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Mitochondria - ميتوكوندريا"
+  },
+  {
+    "id": 49,
+    "type": "mcq",
+    "english": "What are the folds on the inner mitochondrial membrane called?",
+    "arabic": "ماذا تسمى طيات الغشاء الداخلي للميتوكوندريا؟",
+    "explanation": "الغشاء الداخلي للميتوكوندريا يكوّن طيات تسمى cristae، وهي تزيد المساحة السطحية التي تتم عليها تفاعلات إنتاج الطاقة ATP.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Plasmalemma",
+        "meaning": "الغشاء البلازمي"
+      },
+      {
+        "letter": "B",
+        "text": "Glycocalyx",
+        "meaning": "الغليكوكاليكس"
+      },
+      {
+        "letter": "C",
+        "text": "Protoplasm",
+        "meaning": "البروتوبلازم"
+      },
+      {
+        "letter": "D",
+        "text": "Cristae",
+        "meaning": "الكريستا"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Cristae - الكريستا"
+  },
+  {
+    "id": 50,
+    "type": "mcq",
+    "english": "Which of the following is composed of smooth muscle?",
+    "arabic": "أي مما يلي يتكوّن من عضلة ملساء؟",
+    "explanation": "العضلات الملساء توجد في جدران الأعضاء الحشوية مثل الأمعاء والمثانة والرحم والأوعية. القلب عضلة قلبية، واللسان والجزء العلوي من المريء يغلب عليهما عضلات هيكلية.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Upper esophagus",
+        "meaning": "الجزء العلوي من المريء"
+      },
+      {
+        "letter": "B",
+        "text": "Heart",
+        "meaning": "القلب"
+      },
+      {
+        "letter": "C",
+        "text": "Tongue",
+        "meaning": "اللسان"
+      },
+      {
+        "letter": "D",
+        "text": "Walls of the visceral organs",
+        "meaning": "جدران الأعضاء الحشوية"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Walls of the visceral organs - جدران الأعضاء الحشوية"
+  },
+  {
+    "id": 51,
+    "type": "mcq",
+    "english": "Which layer of the epidermis is present only in thick skin?",
+    "arabic": "أي طبقة من طبقات البشرة توجد فقط في الجلد السميك؟",
+    "explanation": "الطبقة الشفافة stratum lucidum توجد فقط في الجلد السميك مثل راحة اليد وباطن القدم. أما الطبقة القرنية stratum corneum فهي موجودة في الجلد الرقيق والسميك، لكنها تكون أكثر سمكًا في الجلد السميك.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Stratum spinosum",
+        "meaning": "الطبقة الشوكية"
+      },
+      {
+        "letter": "B",
+        "text": "Stratum granulosum",
+        "meaning": "الطبقة الحبيبية"
+      },
+      {
+        "letter": "C",
+        "text": "Stratum lucidum",
+        "meaning": "الطبقة الشفافة"
+      },
+      {
+        "letter": "D",
+        "text": "Stratum corneum",
+        "meaning": "الطبقة القرنية"
+      }
+    ],
+    "correct": "C",
+    "answerText": "C) Stratum lucidum - الطبقة الشفافة"
+  },
+  {
+    "id": 52,
+    "type": "mcq",
+    "english": "What type of tissue lines the bladder?",
+    "arabic": "ما نوع النسيج الذي يبطن المثانة؟",
+    "explanation": "بطانة المثانة هي النسيج الطلائي الانتقالي transitional epithelium أو urothelium، وهو مناسب للتمدد عند امتلاء المثانة ثم العودة للانكماش بعد التفريغ.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Simple squamous epithelium",
+        "meaning": "طلائي حرشفي بسيط"
+      },
+      {
+        "letter": "B",
+        "text": "Simple cuboidal epithelium",
+        "meaning": "طلائي مكعبي بسيط"
+      },
+      {
+        "letter": "C",
+        "text": "Simple columnar epithelium",
+        "meaning": "طلائي عمودي بسيط"
+      },
+      {
+        "letter": "D",
+        "text": "Transitional epithelium",
+        "meaning": "طلائي انتقالي"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Transitional epithelium - طلائي انتقالي"
+  },
+  {
+    "id": 53,
+    "type": "mcq",
+    "english": "Which of the following is NOT a fiber found in connective tissue?",
+    "arabic": "أي مما يلي ليس من ألياف النسيج الضام؟",
+    "explanation": "ألياف النسيج الضام الأساسية هي collagen وelastic وreticular fibers. أما Purkinje fibers فتوجد في جهاز التوصيل القلبي، وليست نوعًا من ألياف النسيج الضام.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Collagen fiber",
+        "meaning": "ألياف كولاجين"
+      },
+      {
+        "letter": "B",
+        "text": "Elastic fiber",
+        "meaning": "ألياف مرنة"
+      },
+      {
+        "letter": "C",
+        "text": "Reticular fiber",
+        "meaning": "ألياف شبكية"
+      },
+      {
+        "letter": "D",
+        "text": "Purkinje fiber",
+        "meaning": "ألياف بركنجي"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Purkinje fiber - ألياف بركنجي"
+  },
+  {
+    "id": 54,
+    "type": "mcq",
+    "english": "Stratified squamous non-keratinized epithelium is a feature of:",
+    "arabic": "النسيج الطلائي الحرشفي الطبقي غير المتقرن يوجد كصفة مميزة في:",
+    "explanation": "المثال الكلاسيكي للنسيج stratified squamous non-keratinized هو المريء؛ لأنه يحتاج حماية من الاحتكاك أثناء مرور الطعام. المعدة والزائدة يغلب عليهما النسيج العمودي البسيط simple columnar، لذلك المريء هو الإجابة الأقوى هنا.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Oesophagus",
+        "meaning": "المريء"
+      },
+      {
+        "letter": "B",
+        "text": "Stomach",
+        "meaning": "المعدة"
+      },
+      {
+        "letter": "C",
+        "text": "Appendix",
+        "meaning": "الزائدة الدودية"
+      },
+      {
+        "letter": "D",
+        "text": "Rectum",
+        "meaning": "المستقيم"
+      }
+    ],
+    "correct": "A",
+    "answerText": "A) Oesophagus - المريء"
+  },
+  {
+    "id": 55,
+    "type": "mcq",
+    "english": "Each of the following statements concerning hyaline cartilage location is true, EXCEPT:",
+    "arabic": "كل الأماكن الآتية صحيحة لوجود الغضروف الزجاجي ما عدا:",
+    "explanation": "الغضروف الزجاجي hyaline cartilage يوجد في الأسطح المفصلية، والهيكل الجنيني، وصفائح النمو، وبعض أجزاء الجهاز التنفسي. القناة الهضمية ليست مكانًا طبيعيًا للغضروف الزجاجي، لذلك هي الاستثناء.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Covers articular surfaces of bones",
+        "meaning": "يغطي الأسطح المفصلية للعظام"
+      },
+      {
+        "letter": "B",
+        "text": "Forms the fetal skeleton",
+        "meaning": "يكون الهيكل الجنيني"
+      },
+      {
+        "letter": "C",
+        "text": "Constitutes bone epiphyseal plates",
+        "meaning": "يكون صفائح النمو العظمية"
+      },
+      {
+        "letter": "D",
+        "text": "Is found in the digestive tract",
+        "meaning": "يوجد في القناة الهضمية"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Is found in the digestive tract - يوجد في القناة الهضمية"
+  },
+  {
+    "id": 56,
+    "type": "mcq",
+    "english": "The following organelles are plentiful in the neuron cytoplasm, EXCEPT:",
+    "arabic": "العضيات الآتية كثيرة في سيتوبلازم الخلية العصبية ما عدا:",
+    "explanation": "النيورون يحتوي جهاز جولجي، وميتوكوندريا، وهيكلًا خلويًا غنيًا بسبب نشاطه العالي وطول امتداداته. لكن الخلايا العصبية الناضجة غالبًا لا تنقسم، لذلك تكون المريكزات centrioles قليلة أو غير بارزة مقارنة بالاختيارات الأخرى.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Golgi apparatus",
+        "meaning": "جهاز جولجي"
+      },
+      {
+        "letter": "B",
+        "text": "Mitochondria",
+        "meaning": "الميتوكوندريا"
+      },
+      {
+        "letter": "C",
+        "text": "Microtubules and microfilaments",
+        "meaning": "أنابيب دقيقة وخيوط دقيقة"
+      },
+      {
+        "letter": "D",
+        "text": "Centrioles",
+        "meaning": "مريكزات"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Centrioles - مريكزات"
+  },
+  {
+    "id": 57,
+    "type": "mcq",
+    "english": "Types of epithelial tissue include all of the following EXCEPT:",
+    "arabic": "تشمل أنواع النسيج الطلائي كل ما يلي ما عدا:",
+    "explanation": "الغضروف cartilage نوع من النسيج الضام المتخصص وليس نسيجًا طلائيًا. أما simple squamous وglandular وpseudostratified columnar فهي صور أو أنواع من الظهارة.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Cartilage",
+        "meaning": "غضروف"
+      },
+      {
+        "letter": "B",
+        "text": "Simple squamous",
+        "meaning": "طلائي حرشفي بسيط"
+      },
+      {
+        "letter": "C",
+        "text": "Glandular",
+        "meaning": "طلائي غدي"
+      },
+      {
+        "letter": "D",
+        "text": "Pseudostratified columnar",
+        "meaning": "طلائي عمودي كاذب الطبقات"
+      }
+    ],
+    "correct": "A",
+    "answerText": "A) Cartilage - غضروف"
+  },
+  {
+    "id": 58,
+    "type": "mcq",
+    "english": "Which cell type is responsible for bone breakdown?",
+    "arabic": "أي نوع من الخلايا مسؤول عن تكسير أو هدم العظم؟",
+    "explanation": "ناقضات العظم osteoclasts هي الخلايا المسؤولة عن bone resorption أي هدم العظم. تعمل بإفراز أحماض وإنزيمات تساعد على تكسير المادة العظمية matrix.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Chondroblast",
+        "meaning": "بانية غضروف"
+      },
+      {
+        "letter": "B",
+        "text": "Osteocyte",
+        "meaning": "خلية عظمية ناضجة"
+      },
+      {
+        "letter": "C",
+        "text": "Osteoclast",
+        "meaning": "ناقضة عظم"
+      },
+      {
+        "letter": "D",
+        "text": "Bone lining cell",
+        "meaning": "خلية مبطنة للعظم"
+      }
+    ],
+    "correct": "C",
+    "answerText": "C) Osteoclast - ناقضة عظم"
+  },
+  {
+    "id": 59,
+    "type": "mcq",
+    "english": "Ligaments attach:",
+    "arabic": "الأربطة Ligaments تصل بين:",
+    "explanation": "الأربطة ligaments تربط العظام ببعضها عند المفاصل وتدعم ثبات المفصل. أما الأوتار tendons فهي التي تربط العضلات بالعظام.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Muscle to bone",
+        "meaning": "عضلة بعظم"
+      },
+      {
+        "letter": "B",
+        "text": "Bone to bone",
+        "meaning": "عظم بعظم"
+      },
+      {
+        "letter": "C",
+        "text": "Muscle to muscle",
+        "meaning": "عضلة بعضلة"
+      },
+      {
+        "letter": "D",
+        "text": "Tendons to muscle",
+        "meaning": "أوتار بعضلة"
+      }
+    ],
+    "correct": "B",
+    "answerText": "B) Bone to bone - عظم بعظم"
+  },
+  {
+    "id": 60,
+    "type": "mcq",
+    "english": "Examples of fibrous connective tissue include:",
+    "arabic": "تشمل أمثلة النسيج الضام الليفي:",
+    "explanation": "الأوتار والأربطة أمثلة مهمة على النسيج الضام الليفي الكثيف الغني بالكولاجين. أما الممرات التنفسية فليست مثالًا على نسيج ضام ليفي؛ فهي تحتوي أنواعًا متعددة من الأنسجة مثل الظهارة والغضروف في بعض المواضع.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Tendons",
+        "meaning": "الأوتار"
+      },
+      {
+        "letter": "B",
+        "text": "Respiratory passages",
+        "meaning": "الممرات التنفسية"
+      },
+      {
+        "letter": "C",
+        "text": "Ligaments",
+        "meaning": "الأربطة"
+      },
+      {
+        "letter": "D",
+        "text": "A and C only",
+        "meaning": "أ و ج فقط"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) A and C only - أ و ج فقط"
+  },
+  {
+    "id": 61,
+    "type": "mcq",
+    "english": "Which of the following is the correct order of tissue repair?",
+    "arabic": "ما الترتيب الصحيح لعملية إصلاح النسيج؟",
+    "explanation": "إصلاح النسيج يبدأ بالالتهاب والتجلط لإيقاف النزف وتنظيف المكان، ثم يحدث التنظيم organization واستعادة التروية، ثم يحدث التجدد regeneration أو التليف fibrosis/scar للوصول إلى إصلاح دائم قدر الإمكان.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Organization restores blood supply, then inflammation and clotting, then regeneration and fibrosis effect permanent repair",
+        "meaning": "التنظيم أولًا ثم الالتهاب والتجلط ثم التجدد والتليف"
+      },
+      {
+        "letter": "B",
+        "text": "Regeneration and fibrosis first, then inflammation and clotting, then organization restores blood supply",
+        "meaning": "التجدد والتليف أولًا ثم الالتهاب والتجلط ثم التنظيم"
+      },
+      {
+        "letter": "C",
+        "text": "Inflammation and clotting, then regeneration and fibrosis, then organization restores blood supply",
+        "meaning": "الالتهاب والتجلط ثم التجدد والتليف ثم التنظيم"
+      },
+      {
+        "letter": "D",
+        "text": "Inflammation and clotting, organization restores blood supply, then regeneration and fibrosis effect permanent repair",
+        "meaning": "الالتهاب والتجلط ثم التنظيم لاستعادة التروية ثم التجدد والتليف"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Inflammation and clotting, organization restores blood supply, then regeneration and fibrosis effect permanent repair - الالتهاب والتجلط ثم التنظيم لاستعادة التروية ثم التجدد والتليف"
+  },
+  {
+    "id": 62,
+    "type": "mcq",
+    "english": "The largest organelle within the cell and contains the genome along with the enzymes necessary for DNA replication and RNA transcription is the:",
+    "arabic": "أكبر عضية داخل الخلية، وتحتوي على الجينوم والإنزيمات اللازمة لتضاعف DNA ونسخ RNA، هي:",
+    "explanation": "النواة هي أكبر عضية في معظم الخلايا، وبداخلها DNA والإنزيمات المسؤولة عن replication وtranscription. لذلك تُعد مركز التحكم الجيني في الخلية.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Golgi apparatus",
+        "meaning": "جهاز جولجي"
+      },
+      {
+        "letter": "B",
+        "text": "Mitochondria",
+        "meaning": "الميتوكوندريا"
+      },
+      {
+        "letter": "C",
+        "text": "Ribosomes",
+        "meaning": "الريبوسومات"
+      },
+      {
+        "letter": "D",
+        "text": "Nucleus",
+        "meaning": "النواة"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Nucleus - النواة"
+  },
+  {
+    "id": 63,
+    "type": "mcq",
+    "english": "What do you call the space where a chondrocyte sits in?",
+    "arabic": "ما اسم الفراغ الذي توجد بداخله الخلية الغضروفية؟",
+    "explanation": "السؤال مكرر: الخلية الغضروفية chondrocyte توجد داخل lacuna في matrix الغضروف. حفظ كلمة lacuna مهم لأنها تتكرر كثيرًا مع الغضروف والعظم.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Space of Disse",
+        "meaning": "فراغ ديسه"
+      },
+      {
+        "letter": "B",
+        "text": "Space of Mall",
+        "meaning": "فراغ مال"
+      },
+      {
+        "letter": "C",
+        "text": "Vacuole",
+        "meaning": "فجوة"
+      },
+      {
+        "letter": "D",
+        "text": "Lacuna",
+        "meaning": "لاكُونة / فجوة غضروفية"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Lacuna - لاكُونة / فجوة غضروفية"
+  },
+  {
+    "id": 64,
+    "type": "mcq",
+    "english": "What type of epithelium is composed of flat cells?",
+    "arabic": "ما نوع النسيج الطلائي الذي يتكوّن من خلايا مفلطحة؟",
+    "explanation": "كان في السؤال خطأ واضح بين fat cells وflat cells. علميًا، الخلايا المفلطحة تعني squamous cells، لذلك نوع الظهارة المقصود هو squamous epithelium. أما fat cells فهي خلايا دهنية adipocytes وتنتمي للنسيج الضام الدهني وليست نوعًا من الظهارة.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Simple",
+        "meaning": "بسيط"
+      },
+      {
+        "letter": "B",
+        "text": "Squamous",
+        "meaning": "حرشفي"
+      },
+      {
+        "letter": "C",
+        "text": "Cuboidal",
+        "meaning": "مكعبي"
+      },
+      {
+        "letter": "D",
+        "text": "Columnar",
+        "meaning": "عمودي"
+      }
+    ],
+    "correct": "B",
+    "answerText": "B) Squamous - حرشفي"
+  },
+  {
+    "id": 65,
+    "type": "mcq",
+    "english": "What type of muscle is specialized for contraction?",
+    "arabic": "أي نوع من العضلات متخصص في الانقباض؟",
+    "explanation": "علميًا كل أنواع العضلات متخصصة في الانقباض: skeletal وcardiac وsmooth. لكن في هذه النسخة من السؤال لا يوجد اختيار all of the above، لذلك أفضل اختيار متاح حسب الاختيارات هو D لأنه يجمع نوعين صحيحين، مع الانتباه أن العضلة الملساء أيضًا نسيج عضلي انقباضي.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Skeletal muscle",
+        "meaning": "عضلة هيكلية"
+      },
+      {
+        "letter": "B",
+        "text": "Cardiac muscle",
+        "meaning": "عضلة قلبية"
+      },
+      {
+        "letter": "C",
+        "text": "Smooth muscle",
+        "meaning": "عضلة ملساء"
+      },
+      {
+        "letter": "D",
+        "text": "Both A and B",
+        "meaning": "أ و ب"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Both A and B - أ و ب"
+  },
+  {
+    "id": 66,
+    "type": "mcq",
+    "english": "What structure is at the base of cilia?",
+    "arabic": "ما التركيب الموجود عند قاعدة الأهداب؟",
+    "explanation": "قاعدة كل هدب cilium تحتوي على جسم قاعدي basal body يشبه المريكز centriole في تركيبه. لذلك عند السؤال عن base of cilia تكون الإجابة centrioles/basal bodies وليست microfilaments.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Ribosomes",
+        "meaning": "ريبوسومات"
+      },
+      {
+        "letter": "B",
+        "text": "Peroxisome",
+        "meaning": "بيروكسيسوم"
+      },
+      {
+        "letter": "C",
+        "text": "Microfilaments",
+        "meaning": "خيوط دقيقة"
+      },
+      {
+        "letter": "D",
+        "text": "Centrioles",
+        "meaning": "أجسام قاعدية/مريكزات"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Centrioles - أجسام قاعدية/مريكزات"
+  },
+  {
+    "id": 67,
+    "type": "mcq",
+    "english": "Which of the following is NOT considered an inclusion?",
+    "arabic": "أي مما يلي لا يُعد من inclusions داخل الخلية؟",
+    "explanation": "الأصباغ pigment والجليكوجين glycogen والدهون lipid أمثلة على inclusions لأنها مواد مخزنة أو تراكمات داخل الخلية. أما الميتوكوندريا فهي عضية حقيقية لها غشاء ووظيفة حيوية في إنتاج الطاقة، لذلك ليست inclusion.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Pigment",
+        "meaning": "صبغة"
+      },
+      {
+        "letter": "B",
+        "text": "Glycogen",
+        "meaning": "جليكوجين"
+      },
+      {
+        "letter": "C",
+        "text": "Lipid",
+        "meaning": "دهون"
+      },
+      {
+        "letter": "D",
+        "text": "Mitochondria",
+        "meaning": "ميتوكوندريا"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Mitochondria - ميتوكوندريا"
+  },
+  {
+    "id": 68,
+    "type": "mcq",
+    "english": "What are the folds on the inner mitochondrial membrane called?",
+    "arabic": "ماذا تسمى طيات الغشاء الداخلي للميتوكوندريا؟",
+    "explanation": "الكريستا cristae هي انثناءات الغشاء الداخلي للميتوكوندريا، ووظيفتها زيادة المساحة السطحية لسلسلة نقل الإلكترون وإنتاج ATP.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Plasmalemma",
+        "meaning": "الغشاء البلازمي"
+      },
+      {
+        "letter": "B",
+        "text": "Glycocalyx",
+        "meaning": "الغليكوكاليكس"
+      },
+      {
+        "letter": "C",
+        "text": "Protoplasm",
+        "meaning": "البروتوبلازم"
+      },
+      {
+        "letter": "D",
+        "text": "Cristae",
+        "meaning": "الكريستا"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Cristae - الكريستا"
+  },
+  {
+    "id": 69,
+    "type": "mcq",
+    "english": "Which one of the following structures is visible in the light microscope?",
+    "arabic": "أي من التراكيب الآتية يمكن رؤيته بالميكروسكوب الضوئي؟",
+    "explanation": "الميتوكوندريا أكبر من الريبوسومات ويمكن رؤيتها كحبيبات أو خيوط بصبغات خاصة في الميكروسكوب الضوئي. أما الريبوسومات والوصلات المحكمة والغشاء البلازمي كتركيب غشائي دقيق فتحتاج غالبًا إلى ميكروسكوب إلكتروني لرؤيتها بوضوح.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Mitochondrion",
+        "meaning": "الميتوكوندريا"
+      },
+      {
+        "letter": "B",
+        "text": "Ribosomes",
+        "meaning": "الريبوسومات"
+      },
+      {
+        "letter": "C",
+        "text": "Tight junction",
+        "meaning": "الوصلة المحكمة"
+      },
+      {
+        "letter": "D",
+        "text": "Plasma membrane",
+        "meaning": "الغشاء البلازمي"
+      }
+    ],
+    "correct": "A",
+    "answerText": "A) Mitochondrion - الميتوكوندريا"
+  },
+  {
+    "id": 70,
+    "type": "mcq",
+    "english": "Which layer of the epidermis has cells which have keratohyaline granules?",
+    "arabic": "أي طبقة من البشرة تحتوي خلايا بها حبيبات Keratohyaline؟",
+    "explanation": "حبيبات keratohyaline هي العلامة المميزة للطبقة الحبيبية stratum granulosum. أما الطبقة القرنية stratum corneum فتتكون غالبًا من خلايا ميتة متقرنة بلا أنوية ولا تظهر فيها الحبيبات بهذه الصورة.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Stratum spinosum",
+        "meaning": "الطبقة الشوكية"
+      },
+      {
+        "letter": "B",
+        "text": "Stratum granulosum",
+        "meaning": "الطبقة الحبيبية"
+      },
+      {
+        "letter": "C",
+        "text": "Stratum lucidum",
+        "meaning": "الطبقة الشفافة"
+      },
+      {
+        "letter": "D",
+        "text": "Stratum corneum",
+        "meaning": "الطبقة القرنية"
+      }
+    ],
+    "correct": "B",
+    "answerText": "B) Stratum granulosum - الطبقة الحبيبية"
+  },
+  {
+    "id": 71,
+    "type": "mcq",
+    "english": "What type of tissue lines the bladder?",
+    "arabic": "ما نوع النسيج الذي يبطن المثانة؟",
+    "explanation": "المثانة مبطنة بنسيج طلائي انتقالي transitional epithelium لأنه يستطيع التمدد والانكماش حسب امتلاء المثانة. ويسمى هذا النوع أيضًا urothelium.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Simple squamous epithelium",
+        "meaning": "طلائي حرشفي بسيط"
+      },
+      {
+        "letter": "B",
+        "text": "Simple cuboidal epithelium",
+        "meaning": "طلائي مكعبي بسيط"
+      },
+      {
+        "letter": "C",
+        "text": "Simple columnar epithelium",
+        "meaning": "طلائي عمودي بسيط"
+      },
+      {
+        "letter": "D",
+        "text": "Transitional epithelium",
+        "meaning": "طلائي انتقالي"
+      }
+    ],
+    "correct": "D",
+    "answerText": "D) Transitional epithelium - طلائي انتقالي"
+  },
+  {
+    "id": 72,
+    "type": "mcq",
+    "english": "A type of intercellular connection in which the outermost portions of the two cell membranes have a tight seal together is termed a:",
+    "arabic": "نوع من الاتصال بين الخلايا تكون فيه الأجزاء الخارجية من غشائي الخليتين ملتحمة بإحكام يُسمّى:",
+    "explanation": "الوصلة المحكمة tight junction أو zonula occludens تغلق المسافة بين الخليتين وتمنع مرور المواد بينهما، لذلك توصف بأنها tight seal بين الأغشية في الجزء القمي من الخلايا الطلائية.",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Tight junction",
+        "meaning": "وصلة محكمة"
+      },
+      {
+        "letter": "B",
+        "text": "Gap junction",
+        "meaning": "وصلة فجوية"
+      },
+      {
+        "letter": "C",
+        "text": "Intermediate junction",
+        "meaning": "وصلة متوسطة"
+      },
+      {
+        "letter": "D",
+        "text": "None of the above",
+        "meaning": "لا شيء مما سبق"
+      }
+    ],
+    "correct": "A",
+    "answerText": "A) Tight junction - وصلة محكمة"
+  }
+];
+
+
+const STORAGE_STATE = 'histologyMcqStateV1';
+const STORAGE_MASTERED = 'histologyMcqMasteredV1';
+const STORAGE_SAVED = 'histologyMcqSavedReviewV1';
+const byId = new Map(QUESTIONS.map(q => [q.id, q]));
+const state = new Map();
+let mastered = new Set();
+let savedReview = new Set();
+let savedOrder = [];
+let orders = {
+  mcq: QUESTIONS.filter(q => q.type === 'mcq').map(q => q.id),
+  tf: QUESTIONS.filter(q => q.type === 'tf').map(q => q.id)
+};
+let mistakesOrder = [];
+let mistakesMode = 'review';
+let currentQuestionId = null;
+
+const els = {
+  mcqList: document.getElementById('mcqList'),
+  tfList: document.getElementById('tfList'),
+  mistakesList: document.getElementById('mistakesList'),
+  savedList: document.getElementById('savedList'),
+  scoreBox: document.getElementById('scoreBox'),
+  wrongBox: document.getElementById('wrongBox'),
+  savedBox: document.getElementById('savedBox'),
+  progressBar: document.getElementById('progressBar'),
+  searchBox: document.getElementById('searchBox'),
+  mcqCount: document.getElementById('mcqCount'),
+  tfCount: document.getElementById('tfCount'),
+  mistakesCount: document.getElementById('mistakesCount'),
+  savedCount: document.getElementById('savedCount'),
+  totalCount: document.getElementById('totalCount'),
+  tfTotal: document.getElementById('tfTotal'),
+  mcqTotal: document.getElementById('mcqTotal'),
+  dashWrongCount: document.getElementById('dashWrongCount'),
+  dashLastWrong: document.getElementById('dashLastWrong'),
+  mapDrawer: document.getElementById('mapDrawer'),
+  mapGrid: document.getElementById('mapGrid'),
+  toastWrap: document.getElementById('toastWrap')
+};
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+}
+function qKind(q) { return q.type === 'mcq' ? 'اختيار' : 'صح/خطأ'; }
+function choiceLabel(q, value) {
+  if (!q) return String(value ?? '');
+  if (q.type === 'tf') return value === 'True' ? 'True - صح' : value === 'False' ? 'False - خطأ' : String(value ?? '');
+  const c = (q.choices || []).find(x => String(x.letter) === String(value));
+  if (!c) return String(value ?? '');
+  return `${c.letter}) ${c.text}${c.meaning ? ' - ' + c.meaning : ''}`;
+}
+function cardStatus(q) {
+  const st = state.get(q.id);
+  if (!st) return '<span class="status">لم تُجب بعد</span>';
+  return `<span class="status ${st.ok ? 'correct' : 'wrong'}">${st.ok ? '✅ إجابة صحيحة' : '❌ إجابة غير صحيحة'}</span>`;
+}
+function saveButton(q) {
+  const active = savedReview.has(q.id);
+  return `<button class="small-btn review-star ${active ? 'active' : ''}" data-save-review="${q.id}">${active ? '⭐ محفوظ للمراجعة' : '⭐ أضف إلى المراجعة'}</button>`;
+}
+function optionHtml(q, value, label, meaning = '') {
+  return `<button class="option" data-q="${q.id}" data-value="${esc(value)}">
+    <span class="option-letter">${esc(label)}</span>
+    <span class="option-main">${q.type === 'mcq' ? `<span class="option-en">${esc(meaning.text)}</span>` : esc(meaning.text)}</span>
+    <span class="choice-mark" aria-hidden="true"></span>
+    ${q.type === 'mcq' ? `<span class="meaning">المعنى: ${esc(meaning.meaning || '-')}</span>` : ''}
+  </button>`;
+}
+function renderQuestion(q) {
+  let optionsHtml = '';
+  if (q.type === 'mcq') {
+    optionsHtml = (q.choices || []).map(c => optionHtml(q, c.letter, c.letter, c)).join('');
+  } else {
+    optionsHtml = optionHtml(q, 'True', 'T', {text:'True - صح'}) + optionHtml(q, 'False', 'F', {text:'False - خطأ'});
+  }
+  return `<article class="card" id="q-${q.id}" data-id="${q.id}" data-type="${q.type}" data-text="${esc((q.id + ' ' + q.english + ' ' + q.arabic + ' ' + q.answerText).toLowerCase())}">
+    <div class="card-header"><span class="badge">سؤال ${q.id} · ${qKind(q)}</span>${cardStatus(q)}</div>
+    <div class="card-body">
+      <div class="q-block"><div class="label">English question</div><div class="en">${esc(q.english)}</div></div>
+      <div class="q-block"><div class="label">الترجمة / المعنى بالعربي</div><div class="ar">${esc(q.arabic)}</div></div>
+      <div class="options">${optionsHtml}</div>
+      <div class="card-actions">
+        ${saveButton(q)}
+        <button class="small-btn" data-reveal="${q.id}">إظهار الشرح</button>
+      </div>
+      <div class="reveal" id="reveal-${q.id}">
+        <div class="answer">ليه دي الإجابة الصح؟</div>
+        <div class="answer-box correct-answer">الإجابة الصحيحة: ${esc(q.answerText)}</div>
+        <div class="explanation">${esc(q.explanation)}</div>
+      </div>
+    </div>
+  </article>`;
+}
+function getWrongIds() {
+  return [...state.entries()].filter(([id, st]) => st && !st.ok && !mastered.has(Number(id))).map(([id]) => Number(id)).filter(id => byId.has(id));
+}
+function syncMistakesOrder() {
+  const wrongIds = getWrongIds();
+  mistakesOrder = mistakesOrder.filter(id => wrongIds.includes(id));
+  wrongIds.forEach(id => { if (!mistakesOrder.includes(id)) mistakesOrder.push(id); });
+}
+function getSavedIds() {
+  savedOrder = savedOrder.filter(id => savedReview.has(id) && byId.has(id));
+  [...savedReview].forEach(id => { if (!savedOrder.includes(id) && byId.has(id)) savedOrder.push(id); });
+  return savedOrder;
+}
+function renderMistakeCard(q, st) {
+  if (!q || !st) return '';
+  const userAnswer = choiceLabel(q, st.value);
+  return `<article class="card" id="mistake-${q.id}" data-id="${q.id}" data-type="mistake" data-text="${esc((q.id + ' ' + q.english + ' ' + q.arabic + ' ' + userAnswer + ' ' + q.answerText).toLowerCase())}">
+    <div class="card-header"><span class="badge wrong-badge">سؤال ${q.id} · خطأ محفوظ</span><span class="status wrong">❌ يحتاج مراجعة</span></div>
+    <div class="card-body">
+      <div class="q-block"><div class="label">English question</div><div class="en">${esc(q.english)}</div></div>
+      <div class="q-block"><div class="label">الترجمة / المعنى بالعربي</div><div class="ar">${esc(q.arabic)}</div></div>
+      <div class="q-block"><div class="label">إجابتك</div><div class="answer-box user-wrong">❌ ${esc(userAnswer)}</div></div>
+      <div class="q-block"><div class="label">الإجابة الصحيحة</div><div class="answer-box correct-answer">✅ ${esc(q.answerText)}</div></div>
+      <div class="reveal show"><div class="answer">ليه دي الإجابة الصح؟</div><div class="explanation">${esc(q.explanation)}</div></div>
+      <div class="card-actions">
+        ${saveButton(q)}
+        <button class="small-btn success" data-mastered="${q.id}">أتقنته</button>
+        <button class="small-btn" data-jump-question="${q.id}">افتح السؤال الأصلي</button>
+      </div>
+    </div>
+  </article>`;
+}
+function renderSavedCard(q) {
+  if (!q) return '';
+  const st = state.get(q.id);
+  return `<article class="card" id="saved-${q.id}" data-id="${q.id}" data-type="saved" data-text="${esc((q.id + ' ' + q.english + ' ' + q.arabic + ' ' + q.answerText).toLowerCase())}">
+    <div class="card-header"><span class="badge">⭐ سؤال ${q.id} · محفوظ للمراجعة</span>${cardStatus(q)}</div>
+    <div class="card-body">
+      <div class="q-block"><div class="label">English question</div><div class="en">${esc(q.english)}</div></div>
+      <div class="q-block"><div class="label">الترجمة / المعنى بالعربي</div><div class="ar">${esc(q.arabic)}</div></div>
+      ${st ? `<div class="q-block"><div class="label">إجابتك الحالية</div><div class="answer-box ${st.ok ? 'correct-answer' : 'user-wrong'}">${st.ok ? '✅' : '❌'} ${esc(choiceLabel(q, st.value))}</div></div>` : ''}
+      <div class="reveal show"><div class="answer">ليه دي الإجابة الصح؟</div><div class="answer-box correct-answer">الإجابة الصحيحة: ${esc(q.answerText)}</div><div class="explanation">${esc(q.explanation)}</div></div>
+      <div class="card-actions">
+        <button class="small-btn danger" data-save-remove="${q.id}">إزالة من المراجعة</button>
+        <button class="small-btn" data-jump-question="${q.id}">افتح السؤال الأصلي</button>
+      </div>
+    </div>
+  </article>`;
+}
+function renderMistakes() {
+  syncMistakesOrder();
+  const wrongIds = mistakesOrder;
+  const lastWrong = wrongIds.length ? wrongIds[wrongIds.length - 1] : null;
+  if (els.dashWrongCount) els.dashWrongCount.textContent = wrongIds.length;
+  if (els.dashLastWrong) els.dashLastWrong.textContent = lastWrong ? `سؤال ${lastWrong}` : 'لا يوجد';
+  let html = '';
+  if (mistakesMode === 'test') {
+    html = wrongIds.map(id => renderQuestion(byId.get(id))).join('');
+  } else {
+    html = wrongIds.map(id => renderMistakeCard(byId.get(id), state.get(id))).join('');
+  }
+  els.mistakesList.innerHTML = html || '<div class="empty">لا توجد أسئلة أخطأت فيها حاليًا.</div>';
+  els.mistakesCount.textContent = `${wrongIds.length} سؤال`;
+  applyStoredStateToDom(false);
+  updateScore();
+}
+function renderSaved() {
+  const ids = getSavedIds();
+  els.savedList.innerHTML = ids.map(id => renderSavedCard(byId.get(id))).join('') || '<div class="empty">لا توجد أسئلة محفوظة للمراجعة حاليًا.</div>';
+  els.savedCount.textContent = `${ids.length} سؤال`;
+  if (els.savedBox) els.savedBox.textContent = ids.length;
+}
+function renderAll() {
+  const mcq = orders.mcq.map(id => byId.get(id)).filter(Boolean);
+  const tf = orders.tf.map(id => byId.get(id)).filter(Boolean);
+  els.mcqList.innerHTML = mcq.length
+    ? mcq.map(renderQuestion).join('')
+    : '<div class="empty">لا توجد أسئلة اختيار من متعدد حاليًا. أضف أسئلة جديدة داخل متغير QUESTIONS.</div>';
+  els.tfList.innerHTML = tf.length
+    ? tf.map(renderQuestion).join('')
+    : '<div class="empty">لا توجد أسئلة صح/خطأ حاليًا. أضف أسئلة جديدة داخل متغير QUESTIONS.</div>';
+  els.mcqCount.textContent = `${mcq.length} سؤال`;
+  els.tfCount.textContent = `${tf.length} سؤال`;
+  els.totalCount.textContent = QUESTIONS.length;
+  els.tfTotal.textContent = QUESTIONS.filter(q => q.type === 'tf').length;
+  els.mcqTotal.textContent = QUESTIONS.filter(q => q.type === 'mcq').length;
+  renderSaved();
+  renderMistakes();
+  renderQuestionMap();
+  applyStoredStateToDom();
+  filterQuestions();
+}
+function applyStoredStateToDom(shouldUpdateScore = true) {
+  document.querySelectorAll('.option').forEach(btn => {
+    const qid = Number(btn.dataset.q);
+    const q = byId.get(qid);
+    const st = state.get(qid);
+    btn.disabled = false;
+    btn.classList.remove('correct','wrong','selected');
+    if (st && q) {
+      if (btn.dataset.value === q.correct) btn.classList.add('correct');
+      if (btn.dataset.value === String(st.value)) btn.classList.add('selected');
+      if (btn.dataset.value === String(st.value) && !st.ok) btn.classList.add('wrong');
+    }
+  });
+  document.querySelectorAll('.reveal').forEach(div => {
+    const id = div.id || '';
+    if (!id.startsWith('reveal-')) return;
+    const qid = Number(id.replace('reveal-',''));
+    div.classList.toggle('show', !!state.get(qid));
+  });
+  document.querySelectorAll('.card[data-type="mcq"], .card[data-type="tf"], .card[data-type="saved"]').forEach(card => {
+    const qid = Number(card.dataset.id);
+    const q = byId.get(qid);
+    const headerStatus = card.querySelector('.status');
+    if (q && headerStatus) headerStatus.outerHTML = cardStatus(q);
+  });
+  document.querySelectorAll('[data-save-review]').forEach(btn => {
+    const qid = Number(btn.dataset.saveReview);
+    const active = savedReview.has(qid);
+    btn.classList.toggle('active', active);
+    btn.textContent = active ? '⭐ محفوظ للمراجعة' : '⭐ أضف إلى المراجعة';
+  });
+  updateQuestionMap();
+  if (shouldUpdateScore) updateScore();
+}
+function saveState() {
+  localStorage.setItem(STORAGE_STATE, JSON.stringify([...state.entries()]));
+  localStorage.setItem(STORAGE_MASTERED, JSON.stringify([...mastered]));
+  localStorage.setItem(STORAGE_SAVED, JSON.stringify({ids:[...savedReview], order:savedOrder}));
+}
+function showToast(message, type = 'info') {
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = message;
+  els.toastWrap.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateY(8px)';
+    setTimeout(() => toast.remove(), 220);
+  }, 2600);
+}
+function answer(qid, value) {
+  const q = byId.get(qid);
+  if (!q) return;
+  const old = state.get(qid);
+  const ok = String(value) === String(q.correct);
+  state.set(qid, {value, ok});
+  if (ok) mastered.delete(qid);
+  if (!ok && old?.ok) mastered.delete(qid);
+  saveState();
+  applyStoredStateToDom();
+  renderMistakes();
+  renderSaved();
+  filterQuestions();
+  showToast(ok ? '✅ إجابة صحيحة' : '❌ إجابة خاطئة، أضيفت إلى أسئلة أخطأت فيها', ok ? 'success' : 'error');
+}
+function markMastered(qid) {
+  mastered.add(Number(qid));
+  saveState();
+  renderMistakes();
+  updateQuestionMap();
+  filterQuestions();
+  showToast('✅ تم إزالة السؤال من قائمة الأخطاء', 'success');
+}
+function toggleSaveReview(qid) {
+  qid = Number(qid);
+  if (!byId.has(qid)) return;
+  if (savedReview.has(qid)) {
+    savedReview.delete(qid);
+    savedOrder = savedOrder.filter(id => id !== qid);
+    showToast('تم إزالة السؤال من المراجعة', 'warning');
+  } else {
+    savedReview.add(qid);
+    if (!savedOrder.includes(qid)) savedOrder.push(qid);
+    showToast('⭐ تم حفظ السؤال للمراجعة', 'warning');
+  }
+  saveState();
+  renderSaved();
+  applyStoredStateToDom();
+  updateQuestionMap();
+  filterQuestions();
+}
+function removeSaved(qid) {
+  qid = Number(qid);
+  savedReview.delete(qid);
+  savedOrder = savedOrder.filter(id => id !== qid);
+  saveState();
+  renderSaved();
+  applyStoredStateToDom();
+  updateQuestionMap();
+  filterQuestions();
+  showToast('تم إزالة السؤال من تبويب المراجعة', 'warning');
+}
+function updateScore() {
+  const answered = state.size;
+  const correct = [...state.values()].filter(x => x.ok).length;
+  const wrong = getWrongIds().length;
+  els.scoreBox.textContent = `${correct} / ${answered}`;
+  els.wrongBox.textContent = wrong;
+  if (els.savedBox) els.savedBox.textContent = getSavedIds().length;
+  const pct = QUESTIONS.length ? (answered / QUESTIONS.length) * 100 : 0;
+  els.progressBar.style.width = pct.toFixed(1) + '%';
+}
+function filterQuestions() {
+  const needle = els.searchBox.value.trim().toLowerCase();
+  ['mcqList','tfList','mistakesList','savedList'].forEach(listId => {
+    const list = els[listId];
+    if (!list) return;
+    let visible = 0;
+    list.querySelectorAll('.card').forEach(card => {
+      const show = !needle || card.dataset.text.includes(needle);
+      card.classList.toggle('hidden', !show);
+      if (show) visible++;
+    });
+    let empty = list.querySelector('.empty.search-empty');
+    const hasCards = list.querySelectorAll('.card').length > 0;
+    if (hasCards && !visible) {
+      if (!empty) {
+        empty = document.createElement('div');
+        empty.className = 'empty search-empty';
+        empty.textContent = 'لا توجد أسئلة مطابقة للبحث.';
+        list.appendChild(empty);
+      }
+    } else if (empty) empty.remove();
+  });
+}
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+function shuffleActiveTab() {
+  const active = document.querySelector('.tab-btn.active')?.dataset.tab || 'mcq';
+  if (active === 'mcq' || active === 'tf') {
+    orders[active] = shuffleArray(orders[active]);
+    renderAll();
+  } else if (active === 'mistakes') {
+    mistakesOrder = shuffleArray(mistakesOrder);
+    renderMistakes();
+    filterQuestions();
+  } else if (active === 'saved') {
+    savedOrder = shuffleArray(getSavedIds());
+    renderSaved();
+    filterQuestions();
+  }
+  showToast('🔀 تم خلط ترتيب الأسئلة', 'info');
+}
+function switchTab(tabName, scrollTop = true) {
+  const tab = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+  if (!tab) return;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  tab.classList.add('active');
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(tabName)?.classList.add('active');
+  filterQuestions();
+  if (scrollTop) window.scrollTo({top: 0, behavior: 'smooth'});
+  setTimeout(updateCurrentFromViewport, 80);
+}
+function jumpToQuestion(qid) {
+  const q = byId.get(Number(qid));
+  if (!q) return;
+  switchTab(q.type, false);
+  const target = document.getElementById(`q-${q.id}`);
+  if (target) {
+    currentQuestionId = q.id;
+    target.scrollIntoView({behavior: 'smooth', block: 'center'});
+    target.classList.add('pulse');
+    setTimeout(() => target.classList.remove('pulse'), 900);
+    updateQuestionMap();
+  }
+  closeMap();
+}
+function renderQuestionMap() {
+  if (!els.mapGrid) return;
+  els.mapGrid.innerHTML = QUESTIONS.map(q => `<button class="map-q" data-map-q="${q.id}" title="سؤال ${q.id}">${q.id}</button>`).join('');
+  updateQuestionMap();
+}
+function updateQuestionMap() {
+  if (!els.mapGrid) return;
+  els.mapGrid.querySelectorAll('.map-q').forEach(btn => {
+    const qid = Number(btn.dataset.mapQ);
+    const st = state.get(qid);
+    btn.classList.remove('correct','wrong','current','saved');
+    if (st?.ok) btn.classList.add('correct');
+    else if (st && !st.ok && !mastered.has(qid)) btn.classList.add('wrong');
+    if (currentQuestionId === qid) btn.classList.add('current');
+    if (savedReview.has(qid)) btn.classList.add('saved');
+  });
+}
+function openMap() {
+  els.mapDrawer.classList.add('open');
+  els.mapDrawer.setAttribute('aria-hidden','false');
+  updateQuestionMap();
+}
+function closeMap() {
+  els.mapDrawer.classList.remove('open');
+  els.mapDrawer.setAttribute('aria-hidden','true');
+}
+function updateCurrentFromViewport() {
+  const activeSection = document.querySelector('.section.active');
+  if (!activeSection) return;
+  const cards = [...activeSection.querySelectorAll('.card[data-id]:not(.hidden)')];
+  if (!cards.length) return;
+  let best = cards[0], bestDistance = Infinity;
+  cards.forEach(card => {
+    const rect = card.getBoundingClientRect();
+    const distance = Math.abs(rect.top - 120);
+    if (rect.bottom > 80 && rect.top < window.innerHeight && distance < bestDistance) {
+      best = card;
+      bestDistance = distance;
+    }
+  });
+  const id = Number(best.dataset.id);
+  if (byId.has(id) && id !== currentQuestionId) {
+    currentQuestionId = id;
+    updateQuestionMap();
+  }
+}
+let scrollTimer = null;
+window.addEventListener('scroll', () => {
+  clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(updateCurrentFromViewport, 70);
+}, {passive: true});
+
+document.addEventListener('click', e => {
+  const opt = e.target.closest('.option');
+  if (opt) answer(Number(opt.dataset.q), opt.dataset.value);
+
+  const reveal = e.target.closest('[data-reveal]');
+  if (reveal) document.getElementById('reveal-' + reveal.dataset.reveal)?.classList.toggle('show');
+
+  const masteredBtn = e.target.closest('[data-mastered]');
+  if (masteredBtn) markMastered(Number(masteredBtn.dataset.mastered));
+
+  const saveBtn = e.target.closest('[data-save-review]');
+  if (saveBtn) toggleSaveReview(Number(saveBtn.dataset.saveReview));
+
+  const removeSavedBtn = e.target.closest('[data-save-remove]');
+  if (removeSavedBtn) removeSaved(Number(removeSavedBtn.dataset.saveRemove));
+
+  const jumpBtn = e.target.closest('[data-jump-question]');
+  if (jumpBtn) jumpToQuestion(Number(jumpBtn.dataset.jumpQuestion));
+
+  const mapBtn = e.target.closest('[data-map-q]');
+  if (mapBtn) jumpToQuestion(Number(mapBtn.dataset.mapQ));
+
+  const tab = e.target.closest('.tab-btn');
+  if (tab) switchTab(tab.dataset.tab);
+});
+
+els.searchBox.addEventListener('input', filterQuestions);
+document.getElementById('shuffleBtn').addEventListener('click', shuffleActiveTab);
+document.getElementById('mapBtn').addEventListener('click', openMap);
+document.getElementById('closeMapBtn').addEventListener('click', closeMap);
+els.mapDrawer.addEventListener('click', e => { if (e.target === els.mapDrawer) closeMap(); });
+
+document.getElementById('reviewMistakesBtn').addEventListener('click', () => {
+  mistakesMode = 'review';
+  switchTab('mistakes');
+  renderMistakes();
+  showToast('تم فتح مراجعة الأخطاء', 'info');
+});
+document.getElementById('testMistakesBtn').addEventListener('click', () => {
+  mistakesMode = 'test';
+  switchTab('mistakes');
+  renderMistakes();
+  showToast('اختبر نفسك في الأسئلة الغلط فقط', 'info');
+});
+document.getElementById('clearMasteredBtn').addEventListener('click', () => {
+  const wrongIds = getWrongIds();
+  if (!wrongIds.length) {
+    showToast('لا توجد أخطاء لمسحها حاليًا', 'info');
+    return;
+  }
+  if (confirm('هل تريد إزالة كل الأسئلة الموجودة حاليًا في قسم الأخطاء؟')) {
+    wrongIds.forEach(id => mastered.add(id));
+    saveState();
+    renderMistakes();
+    updateQuestionMap();
+    showToast('تم مسح أسئلة الأخطاء من القائمة', 'success');
+  }
+});
+
+function resetOrdersToDefault() {
+  orders = {
+    mcq: QUESTIONS.filter(q => q.type === 'mcq').map(q => q.id),
+    tf: QUESTIONS.filter(q => q.type === 'tf').map(q => q.id)
+  };
+}
+function openResetDialog() {
+  const overlay = document.getElementById('resetOverlay');
+  if (!overlay) return;
+  overlay.classList.add('show');
+  overlay.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('dialog-open');
+}
+function closeResetDialog() {
+  const overlay = document.getElementById('resetOverlay');
+  if (!overlay) return;
+  overlay.classList.remove('show');
+  overlay.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('dialog-open');
+}
+function resetAllData() {
+  state.clear();
+  mastered.clear();
+  savedReview.clear();
+  savedOrder = [];
+  mistakesOrder = [];
+  resetOrdersToDefault();
+  localStorage.removeItem(STORAGE_STATE);
+  localStorage.removeItem(STORAGE_MASTERED);
+  localStorage.removeItem(STORAGE_SAVED);
+  if (els.searchBox) els.searchBox.value = '';
+  renderAll();
+  showToast('تم مسح كل البيانات والبدء من جديد', 'warning');
+}
+function resetExamOnly() {
+  state.clear();
+  mastered.clear();
+  mistakesOrder = [];
+  resetOrdersToDefault();
+  if (els.searchBox) els.searchBox.value = '';
+  saveState();
+  renderAll();
+  showToast('تمت إعادة الاختبار مع الحفاظ على أسئلة المراجعة', 'info');
+}
+function clearMistakesOnly() {
+  const wrongIds = getWrongIds();
+  if (!wrongIds.length) {
+    showToast('لا توجد أسئلة أخطاء لمسحها حاليًا', 'info');
+    return;
+  }
+  wrongIds.forEach(id => mastered.add(Number(id)));
+  mistakesOrder = [];
+  saveState();
+  renderMistakes();
+  updateScore();
+  updateQuestionMap();
+  filterQuestions();
+  showToast('تم مسح أسئلة الأخطاء فقط', 'warning');
+}
+function handleResetAction(action) {
+  closeResetDialog();
+  if (action === 'all') resetAllData();
+  if (action === 'exam-only') resetExamOnly();
+  if (action === 'mistakes-only') clearMistakesOnly();
+}
+document.getElementById('resetBtn').addEventListener('click', openResetDialog);
+document.getElementById('closeResetDialog')?.addEventListener('click', closeResetDialog);
+document.getElementById('resetOverlay')?.addEventListener('click', e => {
+  if (e.target.id === 'resetOverlay') closeResetDialog();
+});
+document.querySelectorAll('[data-reset-action]').forEach(btn => {
+  btn.addEventListener('click', () => handleResetAction(btn.dataset.resetAction));
+});
+document.getElementById('showAllBtn').addEventListener('click', () => {
+  document.querySelectorAll('.reveal').forEach(div => div.classList.add('show'));
+  showToast('تم إظهار كل الشروح', 'info');
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeMap(); closeResetDialog(); }
+});
+
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_STATE) || '[]');
+  saved.forEach(([id, val]) => state.set(Number(id), val));
+  mastered = new Set(JSON.parse(localStorage.getItem(STORAGE_MASTERED) || '[]').map(Number));
+  const savedRaw = JSON.parse(localStorage.getItem(STORAGE_SAVED) || '{"ids":[],"order":[]}');
+  savedReview = new Set((savedRaw.ids || []).map(Number));
+  savedOrder = (savedRaw.order || []).map(Number).filter(id => savedReview.has(id));
+  [...savedReview].forEach(id => { if (!savedOrder.includes(id)) savedOrder.push(id); });
+} catch (e) {}
+
+
+
+// Mobile smart toolbar: hidden while scrolling down, visible when scrolling up.
+(function setupMobileScrollUi(){
+  const toolbar = document.querySelector('.toolbar');
+  const backTopBtn = document.getElementById('backTopBtn');
+  let lastY = window.scrollY || 0;
+  let ticking = false;
+
+  function update() {
+    const y = window.scrollY || 0;
+    const goingDown = y > lastY + 8;
+    const goingUp = y < lastY - 8;
+
+    if (toolbar) {
+      if (y < 80 || goingUp) toolbar.classList.remove('toolbar-hidden');
+      else if (goingDown && y > 180) toolbar.classList.add('toolbar-hidden');
+    }
+    if (backTopBtn) backTopBtn.classList.toggle('show', y > 360);
+
+    lastY = y;
+    ticking = false;
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      window.requestAnimationFrame(update);
+      ticking = true;
+    }
+  }, { passive: true });
+
+  if (backTopBtn) {
+    backTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (toolbar) toolbar.classList.remove('toolbar-hidden');
+    });
+  }
+})();
+
+renderAll();
+setTimeout(updateCurrentFromViewport, 120);
+</script>
+</body>
+</html>
